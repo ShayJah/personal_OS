@@ -5,6 +5,8 @@ import { Priorities } from "./priorities-card";
 import { TodayTasks, type TodayTask } from "./today-tasks";
 import { HabitCheckin, type HabitItem } from "./habit-checkin";
 import { NotificationsCard } from "./notifications-card";
+import { FitnessCard } from "@/components/fitness/fitness-card";
+import type { FitnessData } from "@/lib/fitness-types";
 
 function headline(dueToday: number, overdue: number) {
   if (overdue > 0 && dueToday > 0) return "A full day, and a backlog to clear.";
@@ -32,6 +34,7 @@ export type TodayViewProps = {
     payload: { priorities?: { title: string; why: string }[] } | null;
   }[];
   events: { id: string; title: string; location: string | null; startAt: Date }[];
+  fitness: FitnessData;
   followUps: {
     total: number;
     records: {
@@ -55,6 +58,7 @@ export function TodayView({
   notifications,
   events,
   followUps,
+  fitness,
 }: TodayViewProps) {
   const habitsDone = habits.filter((h) => h.done).length;
   const weekday = now.toLocaleDateString(undefined, { weekday: "long" });
@@ -120,6 +124,8 @@ export function TodayView({
               <TodayTasks totalOpen={openTaskCount} tasks={tasks} />
             </div>
           </Card>
+
+          <FitnessCard data={fitness} />
         </div>
 
         <aside className="space-y-4 lg:space-y-5">

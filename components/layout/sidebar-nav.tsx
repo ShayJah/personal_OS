@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { href: "/outreach", label: "Outreach" },
   { href: "/calendar", label: "Calendar" },
   { href: "/capture", label: "Capture" },
+  { href: "/fitness", label: "Fitness" },
   { href: "/goals", label: "Goals" },
   { href: "/reports", label: "Reports" },
   { href: "/study", label: "Study" },

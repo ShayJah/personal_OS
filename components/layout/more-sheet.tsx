@@ -7,6 +7,7 @@ const MORE_ITEMS = [
   { href: "/projects", label: "Projects" },
   { href: "/businesses", label: "Businesses" },
   { href: "/outreach", label: "Outreach" },
+  { href: "/fitness", label: "Fitness" },
   { href: "/goals", label: "Goals" },
   { href: "/reports", label: "Reports" },
   { href: "/study", label: "Study" },

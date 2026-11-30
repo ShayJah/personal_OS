@@ -6,6 +6,8 @@ import { listEventsForRange } from "@/lib/calendar";
 import { listDueFollowUps } from "@/lib/today";
 import { prisma } from "@/lib/db";
 import { toDateOnly } from "@/lib/date";
+import { getFitnessData } from "@/lib/fitness";
+import { getFitnessContext } from "@/lib/training";
 import { TodayView } from "./today-view";
 
 const DAY_MS = 86_400_000;
@@ -16,7 +18,7 @@ export default async function DashboardPage() {
   const today = await userToday(userId);
   const tomorrow = new Date(today.getTime() + DAY_MS);
 
-  const [priorities, tasks, dueTodayCount, overdueCount, openTaskCount, habits, notifications, events, followUps] =
+  const [priorities, tasks, dueTodayCount, overdueCount, openTaskCount, habits, notifications, events, followUps, fitness, fitnessContext] =
     await Promise.all([
       getPrioritiesForDate(userId, today),
       prisma.task.findMany({
@@ -38,6 +40,8 @@ export default async function DashboardPage() {
       }),
       listEventsForRange(userId, today, tomorrow),
       listDueFollowUps(userId, tomorrow),
+      getFitnessData(userId),
+      getFitnessContext(userId),
     ]);
 
   return (
@@ -63,6 +67,9 @@ export default async function DashboardPage() {
       }))}
       events={events}
       followUps={followUps}
+      fitness={fitness}
+      plannedSessions={fitnessContext.planned}
+      timezone={fitnessContext.timezone}
     />
   );
 }

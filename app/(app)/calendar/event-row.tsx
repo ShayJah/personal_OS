@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { EventForm, type TaskOption } from "./event-form";
 import { deleteEventAction, updateEventAction } from "./actions";
+import { SESSION_STYLE, workoutKind } from "@/lib/fitness-types";
+import { cn } from "@/lib/utils";
 
 export type EventRowData = {
   id: string;
@@ -32,6 +34,7 @@ export function EventRow({
 }) {
   const [editing, setEditing] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const kind = workoutKind(event.title);
 
   if (editing) {
     return (
@@ -48,7 +51,7 @@ export function EventRow({
   }
 
   return (
-    <div className="flex items-start justify-between gap-2 rounded-lg border border-border-strong px-3 py-2 text-sm">
+    <div className={cn("flex items-start justify-between gap-2 rounded-lg border border-border-strong px-3 py-2 text-sm", kind && cn("border-l-4", SESSION_STYLE[kind].border))}>
       <div className="min-w-0">
         <p className="truncate font-medium">{event.title}</p>
         <p className="text-xs text-muted">

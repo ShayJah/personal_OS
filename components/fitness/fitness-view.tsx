@@ -3,14 +3,17 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { computeInsights, type Insights } from "@/lib/fitness-insights";
 import { buildWeekPlan, ringFractions } from "@/lib/fitness-plan";
+import { computeProgress } from "@/lib/fitness-progress";
 import type { FitnessContext } from "@/lib/training";
 import { formatAgo, formatClock, formatPace, formatSleep, type FitnessData } from "@/lib/fitness-types";
 import { CountUp } from "./count-up";
 import { ActivityRings } from "./rings";
+import { GettingToKnowYou } from "./getting-to-know-you";
 import { Connections } from "./connections";
 import { SessionLegend, WeekPlan, WeekStrip } from "./week-plan";
 import {
   BaselineStrip,
+  GhostPanel,
   GoalMeter,
   Hypnogram,
   Scatter,
@@ -24,6 +27,8 @@ import {
 const longDay = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 const shortDay = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 
+/** Nights with stage or window detail, which the bedtime-to-wake chart needs. */
+const last14Nights = (data: FitnessData) => data.days.slice(-14).filter((d) => d.sleep).length;
 const today0 = (data: FitnessData) => data.days[data.days.length - 1];
 const d = (ms: number) => ({ "--d": ms }) as CSSProperties;
 
@@ -49,6 +54,9 @@ function SectionLabel({ children, aside }: { children: React.ReactNode; aside?: 
 export function FitnessView({ data, context }: { data: FitnessData; context: FitnessContext }) {
   const ins: Insights = computeInsights(data);
   const fr = ringFractions(data, ins);
+  const progress = computeProgress(data);
+  const hasPoints = (vals: (number | null)[]) => vals.filter((v) => v != null).length >= 2;
+  const nightsLogged = last14Nights(data);
   const plan = buildWeekPlan(data, ins, data.isSample ? [] : context.planned, context.timezone);
   const stateColor = { primed: "text-success", steady: "text-accent", strained: "text-danger", unknown: "text-muted" }[ins.recovery.state];
   const stateWord = { primed: "Primed", steady: "Steady", strained: "Strained", unknown: "Learning" }[ins.recovery.state];
@@ -99,7 +107,7 @@ export function FitnessView({ data, context }: { data: FitnessData; context: Fit
                 </p>
                 <p className={cn("mt-2 text-[11px] font-semibold uppercase tracking-[0.14em]", stateColor)}>{stateWord}</p>
               </ActivityRings>
-              <p className="mt-5 text-center text-[15px] leading-snug text-muted md:text-left">{ins.headline}</p>
+              <p className="mt-5 text-center text-[15px] leading-snug text-muted md:text-left">{ins.recovery.state === "unknown" ? progress.message : ins.headline}</p>
             </div>
 
             <div className="min-w-0 space-y-7">
@@ -125,11 +133,15 @@ export function FitnessView({ data, context }: { data: FitnessData; context: Fit
               <div className="grid grid-cols-1 gap-5 border-t border-border-strong pt-6 sm:grid-cols-2">
                 {ins.recovery.hrv && <BaselineStrip label="HRV against your norm" unit="ms" b={ins.recovery.hrv} />}
                 {ins.recovery.rhr && <BaselineStrip label="Resting HR against your norm" unit="bpm" b={ins.recovery.rhr} lowerIsBetter />}
-                {!ins.recovery.hrv && !ins.recovery.rhr && <p className="text-sm text-muted">Needs about five days of heart data to draw your range.</p>}
+                {!ins.recovery.hrv && !ins.recovery.rhr && (
+                  <GhostPanel className="sm:col-span-2" title="Your personal heart-rate range appears here" have={progress.milestones[1].have} need={progress.milestones[1].target} unit="day" />
+                )}
               </div>
             </div>
           </div>
         </Card>
+
+        {progress.phase !== "established" && <GettingToKnowYou progress={progress} />}
 
         {/* Sleep */}
         <Card className="fx-rise rounded-3xl p-5 sm:p-8" style={d(120)}>
@@ -163,7 +175,11 @@ export function FitnessView({ data, context }: { data: FitnessData; context: Fit
             </div>
             <div className="min-w-0">
               <p className="mb-3 text-xs text-muted">Bedtime to wake, last 14 nights</p>
-              <SleepWindows days={last14} goalMin={data.goals.sleepMin} />
+              {nightsLogged >= 2 ? (
+                <SleepWindows days={last14} goalMin={data.goals.sleepMin} />
+              ) : (
+                <GhostPanel className="min-h-56" title="Each night becomes a bar from bedtime to wake time" have={nightsLogged} need={2} unit="night" />
+              )}
             </div>
           </div>
           <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border-strong pt-6 sm:grid-cols-4 sm:gap-y-0 sm:divide-x sm:divide-border-strong">
@@ -258,7 +274,9 @@ export function FitnessView({ data, context }: { data: FitnessData; context: Fit
             <p className="mt-3 font-mono text-4xl font-medium tracking-tight tabular-nums">{ins.steps.today != null ? <CountUp value={ins.steps.today} delay={450} /> : "–"}</p>
             <GoalMeter value={ins.steps.today} goal={data.goals.steps} className="mt-3" />
             <p className="mt-2 text-xs text-muted-soft">Goal {data.goals.steps.toLocaleString("en-US")}</p>
-            <div className="mt-5"><Trend values={days.map((d) => d.steps)} goal={data.goals.steps} /></div>
+            <div className="mt-5">
+              {hasPoints(days.map((d) => d.steps)) ? <Trend values={days.map((d) => d.steps)} goal={data.goals.steps} /> : <GhostPanel className="min-h-16 py-4" title="Your step trend draws itself" have={days.filter((d) => d.steps != null).length} need={2} unit="day" />}
+            </div>
             <p className="mt-1 text-[10px] text-muted-soft">Last 30 days, dashed line is your goal</p>
             <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-border-strong pt-4">
               <Stat label="7-day average" value={ins.steps.avg7 != null ? Math.round(ins.steps.avg7).toLocaleString("en-US") : "–"} />
@@ -279,6 +297,9 @@ export function FitnessView({ data, context }: { data: FitnessData; context: Fit
               <Stat label="Average pace" value={ins.running.paceMinPerKm ? `${formatPace(ins.running.paceMinPerKm)}` : "–"} sub="min per km, 30 days" />
               <Stat label="Longest run" value={ins.running.longestKm30 ? `${ins.running.longestKm30.toFixed(1)} km` : "–"} sub="last 30 days" />
             </dl>
+            {ins.running.recent.length === 0 && (
+              <p className="mt-4 border-t border-border-strong pt-4 text-sm text-muted">No runs yet. Your first run shows up here after it syncs, with pace and heart rate.</p>
+            )}
             {ins.running.recent.length > 0 && (
               <ul className="mt-4 divide-y divide-border border-t border-border-strong">
                 {ins.running.recent.map((r) => (
@@ -300,7 +321,8 @@ export function FitnessView({ data, context }: { data: FitnessData; context: Fit
             </p>
             <p className="mt-1 text-xs text-muted-soft">Shaded band is your usual range</p>
             <div className="mt-5">
-              <Trend values={days.map((d) => d.restingHr)} band={ins.recovery.rhr ? { mean: ins.recovery.rhr.mean, sd: ins.recovery.rhr.sd } : undefined} />
+              {!hasPoints(days.map((d) => d.restingHr)) && <GhostPanel className="min-h-16 py-4" title="Your heart-rate line draws itself" have={days.filter((d) => d.restingHr != null).length} need={2} unit="day" />}
+              {hasPoints(days.map((d) => d.restingHr)) && <Trend values={days.map((d) => d.restingHr)} band={ins.recovery.rhr ? { mean: ins.recovery.rhr.mean, sd: ins.recovery.rhr.sd } : undefined} />}
             </div>
             <p className="mt-1 text-[10px] text-muted-soft">Last 30 days</p>
             <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-border-strong pt-4">
@@ -315,13 +337,15 @@ export function FitnessView({ data, context }: { data: FitnessData; context: Fit
           <Card className="fx-rise rounded-3xl p-5 sm:p-8" style={d(630)}>
             <SectionLabel>What moves your recovery</SectionLabel>
             <h3 className="mt-2 max-w-md font-serif text-2xl uppercase leading-tight tracking-wide">Sleep against resting heart rate</h3>
-            <div className="mt-5"><Scatter points={ins.correlation.points} /></div>
+            <div className="mt-5">
+              {ins.correlation.points.length >= 4 ? <Scatter points={ins.correlation.points} /> : <GhostPanel className="min-h-44" title="Sleep against resting heart rate" have={ins.correlation.points.length} need={8} unit="night" />}
+            </div>
             <p className="mt-5 max-w-lg text-sm leading-relaxed text-muted">{ins.correlation.note}</p>
           </Card>
           <Card className="fx-rise rounded-3xl p-5 sm:p-8" style={d(720)}>
             <SectionLabel>Good to know</SectionLabel>
             {ins.facts.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">Facts appear as your data builds up.</p>
+              <p className="mt-3 text-sm text-muted">Facts unlock as your history builds. The progress card shows what is next.</p>
             ) : (
               <ul className="mt-3 divide-y divide-border">
                 {ins.facts.map((f) => (

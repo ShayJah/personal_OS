@@ -86,7 +86,8 @@ export async function getFitnessData(userId: string): Promise<FitnessData> {
     getConnection(userId),
   ]);
 
-  if (metrics.length === 0) return buildDemoFitness(today, WINDOW_DAYS);
+  // Example numbers only for people who have not connected a device. Once connected, empty means empty.
+  if (metrics.length === 0 && !connection) return buildDemoFitness(today, WINDOW_DAYS);
 
   const byDay = new Map<string, Map<string, { value: number; meta: unknown }>>();
   for (const m of metrics) {

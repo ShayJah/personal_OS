@@ -10,6 +10,9 @@ import { SettingsForm } from "./settings-form";
 import { SharingSettingsForm } from "@/components/sharing-settings-form";
 import { GoogleCalendarSettings } from "@/components/google-calendar-settings";
 import { GmailSettings } from "@/components/gmail-settings";
+import { GoogleHealthSettings } from "@/components/google-health-settings";
+import { getConnection as getHealthConnection } from "@/lib/google-health";
+import { formatAgo } from "@/lib/fitness-types";
 import { HevySettings } from "@/components/hevy-settings";
 
 export default async function SettingsPage({
@@ -20,12 +23,14 @@ export default async function SettingsPage({
     google_calendar_error?: string;
     gmail_connected?: string;
     gmail_error?: string;
+    google_health_connected?: string;
+    google_health_error?: string;
   }>;
 }) {
   const session = await requireSession();
-  const { google_calendar_connected, google_calendar_error, gmail_connected, gmail_error } =
+  const { google_calendar_connected, google_calendar_error, gmail_connected, gmail_error, google_health_connected, google_health_error } =
     await searchParams;
-  const [preferences, shareSettings, googleConnected, gmailConnected, hevyConnected, hevyLastSync] =
+  const [preferences, shareSettings, googleConnected, gmailConnected, hevyConnected, hevyLastSync, healthConnection] =
     await Promise.all([
       getUserPreferences(session.user.id),
       getShareSettings(session.user.id),
@@ -33,6 +38,7 @@ export default async function SettingsPage({
       isGmailConnected(session.user.id),
       isHevyConnected(session.user.id),
       getLastSyncDate(session.user.id, "hevy"),
+      getHealthConnection(session.user.id),
     ]);
 
   const notice = google_calendar_connected
@@ -45,6 +51,12 @@ export default async function SettingsPage({
     ? ({ type: "connected" } as const)
     : gmail_error
       ? ({ type: "error", message: gmail_error } as const)
+      : undefined;
+
+  const healthNotice = google_health_connected
+    ? ({ type: "connected" } as const)
+    : google_health_error
+      ? ({ type: "error", message: google_health_error } as const)
       : undefined;
 
   return (
@@ -61,6 +73,12 @@ export default async function SettingsPage({
       </Card>
       <GoogleCalendarSettings connected={googleConnected} notice={notice} />
       <GmailSettings connected={gmailConnected} notice={gmailNotice} />
+      <GoogleHealthSettings
+        connected={Boolean(healthConnection)}
+        lastSyncLabel={healthConnection?.lastSyncAt ? formatAgo(healthConnection.syncedMinutesAgo) : null}
+        lastError={healthConnection?.lastError ?? null}
+        notice={healthNotice}
+      />
       <HevySettings
         connected={hevyConnected}
         lastSync={hevyLastSync ? hevyLastSync.toLocaleDateString() : null}

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { userToday } from "@/lib/user/preferences";
 import { listWorkouts } from "@/lib/workouts";
 import { buildDemoFitness } from "@/lib/fitness-demo";
+import { getConnection } from "@/lib/google-health";
 import {
   DEFAULT_GOALS,
   METRIC_KINDS,
@@ -71,7 +72,7 @@ export async function getFitnessData(userId: string): Promise<FitnessData> {
   const today = await userToday(userId);
   const since = new Date(today.getTime() - (WINDOW_DAYS - 1) * DAY_MS);
 
-  const [metrics, workouts, latest] = await Promise.all([
+  const [metrics, workouts, latest, connection] = await Promise.all([
     prisma.metric.findMany({
       where: { userId, source: { in: SOURCES }, date: { gte: since } },
       select: { kind: true, value: true, date: true, meta: true, source: true },
@@ -82,6 +83,7 @@ export async function getFitnessData(userId: string): Promise<FitnessData> {
       orderBy: { createdAt: "desc" },
       select: { createdAt: true },
     }),
+    getConnection(userId),
   ]);
 
   if (metrics.length === 0) return buildDemoFitness(today, WINDOW_DAYS);
@@ -128,7 +130,7 @@ export async function getFitnessData(userId: string): Promise<FitnessData> {
       volumeKg: Math.round(w.volumeKg),
       exercises: w.exercises,
     })),
-    syncedMinutesAgo: latest ? Math.round((Date.now() - latest.createdAt.getTime()) / 60_000) : null,
+    syncedMinutesAgo: connection?.syncedMinutesAgo ?? (latest ? Math.round((Date.now() - latest.createdAt.getTime()) / 60_000) : null),
     deviceLabel: "Fitbit Air",
     isSample: false,
   };

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { computeInsights, type Insights } from "@/lib/fitness-insights";
 import { buildWeekPlan, ringFractions } from "@/lib/fitness-plan";
 import type { FitnessContext } from "@/lib/training";
-import { formatClock, formatPace, formatSleep, type FitnessData } from "@/lib/fitness-types";
+import { formatAgo, formatClock, formatPace, formatSleep, type FitnessData } from "@/lib/fitness-types";
 import { CountUp } from "./count-up";
 import { ActivityRings } from "./rings";
 import { Connections } from "./connections";
@@ -337,7 +337,12 @@ export function FitnessView({ data, context }: { data: FitnessData; context: Fit
           <SectionLabel>How it fits together</SectionLabel>
           <Connections
             rows={[
-              { name: data.deviceLabel, feeds: "Sleep, steps, heart rate, HRV, active minutes", state: data.isSample || data.syncedMinutesAgo == null ? "off" : "on", detail: data.syncedMinutesAgo == null ? "" : data.syncedMinutesAgo < 60 ? `${data.syncedMinutesAgo} min ago` : `${Math.round(data.syncedMinutesAgo / 60)} h ago` },
+              {
+                name: data.deviceLabel,
+                feeds: "Sleep, steps, heart rate, HRV, active minutes, runs, via Google Health",
+                state: context.connections.googleHealth.connected && !context.connections.googleHealth.error ? "on" : "off",
+                detail: `Synced ${formatAgo(context.connections.googleHealth.syncedMinutesAgo)}`,
+              },
               { name: "Hevy", feeds: "Gym sessions and lift trends", state: context.connections.hevy ? "on" : "off", detail: "Connected" },
               { name: "Google Calendar", feeds: "Planned sessions appear as events, linked to a task", state: context.connections.googleCalendar ? "on" : "off", detail: "Two-way sync" },
               { name: "Strava", feeds: "Runs, merged with your watch and preferred when both exist", state: "soon", detail: "Not set up yet" },

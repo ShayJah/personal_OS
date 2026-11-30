@@ -15,6 +15,10 @@
     {
       "path": "/api/cron/home-digest",
       "schedule": "0 11 * * *"
+    },
+    {
+      "path": "/api/cron/google-health-sync",
+      "schedule": "30 12 * * *"
     }
   ]
 }

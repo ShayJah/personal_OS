@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/db";
 import { isConnected as isHevyConnected } from "@/lib/hevy";
 import { isConnected as isGoogleCalendarConnected } from "@/lib/google-calendar";
+import { getConnection as getHealthConnection } from "@/lib/google-health";
 import { createEvent, listEventsForRange, startOfWeek, addDays } from "@/lib/calendar";
 import { createTask } from "@/lib/tasks";
 import { getUserPreferences, userToday } from "@/lib/user/preferences";
@@ -52,18 +53,19 @@ export async function getTrainingForRange(userId: string, start: Date, end: Date
 export interface FitnessContext {
   planned: PlannedSession[];
   timezone: string;
-  connections: { hevy: boolean; googleCalendar: boolean };
+  connections: { hevy: boolean; googleCalendar: boolean; googleHealth: { connected: boolean; error: string | null; syncedMinutesAgo: number | null } };
 }
 
 /** Calendar events this week and next that are tagged gym or run, plus which integrations are connected. */
 export async function getFitnessContext(userId: string): Promise<FitnessContext> {
   const today = await userToday(userId);
   const weekStart = startOfWeek(today);
-  const [events, prefs, hevy, google] = await Promise.all([
+  const [events, prefs, hevy, google, health] = await Promise.all([
     listEventsForRange(userId, weekStart, addDays(weekStart, 14)),
     getUserPreferences(userId),
     isHevyConnected(userId),
     isGoogleCalendarConnected(userId),
+    getHealthConnection(userId),
   ]);
 
   const planned: PlannedSession[] = [];
@@ -80,7 +82,7 @@ export async function getFitnessContext(userId: string): Promise<FitnessContext>
       taskId: e.taskId,
     });
   }
-  return { planned, timezone: prefs.timezone, connections: { hevy, googleCalendar: google } };
+  return { planned, timezone: prefs.timezone, connections: { hevy, googleCalendar: google, googleHealth: { connected: Boolean(health), error: health?.lastError ?? null, syncedMinutesAgo: health?.syncedMinutesAgo ?? null } } };
 }
 
 export interface PlanSessionInput {

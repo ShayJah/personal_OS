@@ -56,13 +56,14 @@ export function SleepWindows({ days, goalMin }: { days: FitnessDay[]; goalMin: n
                 {d.sleep && (
                   <div
                     className={cn(
-                      "absolute inset-x-[12%] rounded-full",
+                      "fx-grow-y absolute inset-x-[12%] rounded-full",
                       i === last ? "bg-accent" : (d.sleepMin ?? 0) >= goalMin ? "bg-success" : "bg-foreground/35"
                     )}
                     style={{
                       top: pct(d.sleep.bedMin),
                       height: `${((d.sleep.wakeMin - d.sleep.bedMin) / span) * 100}%`,
-                    }}
+                      "--d": 200 + i * 55,
+                    } as React.CSSProperties}
                     title={`${formatClock(d.sleep.bedMin)} to ${formatClock(d.sleep.wakeMin)}, ${formatSleep(d.sleepMin)}`}
                   />
                 )}
@@ -108,8 +109,8 @@ export function StageBar({ sleep, className }: { sleep: SleepDetail; className?:
   const total = parts.reduce((a, p) => a + p.min, 0) || 1;
   return (
     <div className={cn("flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full", className)} aria-hidden>
-      {parts.map((p) => (
-        <span key={p.s} style={{ width: `${(p.min / total) * 100}%`, background: STAGE_FILL[p.s] }} className="h-full first:rounded-l-full last:rounded-r-full" />
+      {parts.map((p, i) => (
+        <span key={p.s} style={{ width: `${(p.min / total) * 100}%`, background: STAGE_FILL[p.s], "--d": 250 + i * 140 } as React.CSSProperties} className="fx-grow-x h-full first:rounded-l-full last:rounded-r-full" />
       ))}
     </div>
   );
@@ -127,7 +128,7 @@ export function Hypnogram({ segments }: { segments: [SleepStage, number][] }) {
           <span key={l} className="leading-none">{STAGE_LABEL[l]}</span>
         ))}
       </div>
-      <svg viewBox={`0 0 ${total} 4`} preserveAspectRatio="none" className="h-24 min-w-0 flex-1">
+      <svg viewBox={`0 0 ${total} 4`} preserveAspectRatio="none" className="fx-wipe h-24 min-w-0 flex-1" style={{ "--d": 500 } as React.CSSProperties}>
         {lanes.map((_, i) => (
           <line key={i} x1="0" x2={total} y1={i + 0.5} y2={i + 0.5} stroke="var(--border-strong)" strokeWidth="0.02" vectorEffect="non-scaling-stroke" />
         ))}
@@ -190,8 +191,8 @@ export function BaselineStrip({
       <div className="relative mt-2 h-2 rounded-full bg-surface-sunken">
         <div className="absolute inset-y-0 rounded-full bg-success-soft" style={{ left: "30%", width: "40%" }} />
         <div
-          className={cn("absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface", good ? "bg-success" : bad ? "bg-danger" : "bg-accent")}
-          style={{ left: `${pos}%` }}
+          className={cn("fx-slide absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface", good ? "bg-success" : bad ? "bg-danger" : "bg-accent")}
+          style={{ left: `${pos}%`, "--d": 400 } as React.CSSProperties}
         />
       </div>
       <p className="mt-1.5 text-[11px] text-muted-soft">
@@ -231,14 +232,14 @@ export function Trend({
   const end = real[real.length - 1];
   return (
     <div className={cn("relative h-16 w-full", className)} aria-hidden>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="fx-wipe absolute inset-0 size-full overflow-visible">
         {band && <rect x="0" width={W} y={y(band.mean + band.sd)} height={y(band.mean - band.sd) - y(band.mean + band.sd)} fill="var(--success-soft)" opacity="0.8" />}
         {goal != null && <line x1="0" x2={W} y1={y(goal)} y2={y(goal)} stroke="var(--foreground)" strokeOpacity="0.35" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />}
         <path d={d} fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
       <span
-        className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent"
-        style={{ left: `${(x(end.i) / W) * 100}%`, top: `${(y(end.v) / H) * 100}%` }}
+        className="fx-pop absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent"
+        style={{ left: `${(x(end.i) / W) * 100}%`, top: `${(y(end.v) / H) * 100}%`, "--d": 1000 } as React.CSSProperties}
       />
     </div>
   );
@@ -269,14 +270,14 @@ export function Scatter({ points }: { points: { sleepMin: number; rhr: number }[
           <span className="absolute bottom-0 right-0">{y0}</span>
         </div>
         <div className="relative h-44 min-w-0 flex-1 border-b border-l border-border-strong">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="fx-wipe absolute inset-0 size-full" style={{ "--d": 900 } as React.CSSProperties}>
             <line x1={px(x0)} x2={px(x1)} y1={py(yAt(x0))} y2={py(yAt(x1))} stroke="var(--accent)" strokeWidth="1.5" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
           </svg>
           {points.map((p, i) => (
             <span
               key={i}
-              className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground/60"
-              style={{ left: `${px(p.sleepMin / 60)}%`, top: `${py(p.rhr)}%` }}
+              className="fx-pop absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground/60"
+              style={{ left: `${px(p.sleepMin / 60)}%`, top: `${py(p.rhr)}%`, "--d": 150 + i * 22 } as React.CSSProperties}
             />
           ))}
         </div>
@@ -296,7 +297,7 @@ export function GoalMeter({ value, goal, className }: { value: number | null; go
   const pct = value == null ? 0 : Math.min(100, (value / goal) * 100);
   return (
     <div className={cn("h-2 overflow-hidden rounded-full bg-surface-sunken", className)}>
-      <div className={cn("h-full rounded-full", pct >= 100 ? "bg-success" : "bg-accent")} style={{ width: `${pct}%` }} />
+      <div className={cn("fx-grow-x h-full rounded-full", pct >= 100 ? "bg-success" : "bg-accent")} style={{ width: `${pct}%`, "--d": 300 } as React.CSSProperties} />
     </div>
   );
 }
@@ -312,7 +313,7 @@ export function SyncPill({ minutesAgo, device, sample }: { minutesAgo: number | 
   }
   return (
     <span className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs text-muted">
-      <span className={cn("size-1.5 rounded-full", live ? "bg-success" : sample ? "bg-caramel" : "bg-muted-soft")} />
+      <span className={cn("size-1.5 rounded-full", live ? "fx-ping bg-success" : sample ? "bg-caramel" : "bg-muted-soft")} />
       {device} · {text}
     </span>
   );

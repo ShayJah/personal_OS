@@ -1,7 +1,9 @@
+import type { CSSProperties } from "react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { computeInsights, type Insights } from "@/lib/fitness-insights";
 import { formatClock, formatPace, formatSleep, type FitnessData } from "@/lib/fitness-types";
+import { CountUp } from "./count-up";
 import {
   BaselineStrip,
   GoalMeter,
@@ -17,6 +19,8 @@ import {
 
 const longDay = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 const shortDay = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+
+const d = (ms: number) => ({ "--d": ms }) as CSSProperties;
 
 function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "good" | "bad" }) {
   return (
@@ -63,7 +67,7 @@ export function FitnessView({ data }: { data: FitnessData }) {
 
       <div className="space-y-4 lg:space-y-5">
         {/* Briefing */}
-        <Card className="rounded-3xl p-5 sm:p-8">
+        <Card className="fx-rise rounded-3xl p-5 sm:p-8" style={d(0)}>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
             <div className="min-w-0">
               <div className="flex items-center gap-3">
@@ -88,14 +92,14 @@ export function FitnessView({ data }: { data: FitnessData }) {
         </Card>
 
         {/* Sleep */}
-        <Card className="rounded-3xl p-5 sm:p-8">
+        <Card className="fx-rise rounded-3xl p-5 sm:p-8" style={d(120)}>
           <SectionLabel aside={sleep.avgBedMin != null && sleep.avgWakeMin != null ? `Usually ${formatClock(sleep.avgBedMin)} to ${formatClock(sleep.avgWakeMin)}` : undefined}>
             Sleep
           </SectionLabel>
           <div className="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
             <div className="min-w-0">
               <p className="text-xs text-muted">{lastNight && lastNight.date === today.date ? "Last night" : lastNight ? shortDay.format(new Date(`${lastNight.date}T00:00:00Z`)) : "Last night"}</p>
-              <p className="mt-1 font-mono text-6xl font-medium tracking-tight tabular-nums sm:text-7xl">{formatSleep(sleep.lastMin)}</p>
+              <p className="mt-1 font-mono text-6xl font-medium tracking-tight tabular-nums sm:text-7xl">{sleep.lastMin != null ? <CountUp value={sleep.lastMin} kind="sleep" delay={300} /> : "–"}</p>
               {sleep.deltaVsAvgMin != null && (
                 <p className="mt-2 text-sm text-muted">
                   {Math.abs(sleep.deltaVsAvgMin) < 5 ? "Right at" : `${Math.abs(sleep.deltaVsAvgMin)} min ${sleep.deltaVsAvgMin > 0 ? "above" : "below"}`} your 30-day average of {formatSleep(sleep.avg30)}
@@ -131,12 +135,12 @@ export function FitnessView({ data }: { data: FitnessData }) {
         </Card>
 
         {/* Gym */}
-        <Card className="rounded-3xl p-5 sm:p-8">
+        <Card className="fx-rise rounded-3xl p-5 sm:p-8" style={d(240)}>
           <SectionLabel aside="from Hevy">Gym</SectionLabel>
           <div className="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-12">
             <div className="min-w-0">
               <p className="text-xs text-muted">Sessions, last 7 days</p>
-              <p className="mt-1 font-mono text-6xl font-medium tracking-tight tabular-nums">{ins.gym.sessions7}</p>
+              <p className="mt-1 font-mono text-6xl font-medium tracking-tight tabular-nums"><CountUp value={ins.gym.sessions7} delay={400} duration={700} /></p>
               <p className="mt-2 text-sm text-muted">
                 {ins.gym.perWeekAvg != null ? `You usually do ${ins.gym.perWeekAvg.toFixed(1)} a week. ` : ""}
                 {ins.gym.daysSinceLast == null ? "No sessions logged yet." : ins.gym.daysSinceLast === 0 ? "You trained today." : `Last one was ${ins.gym.daysSinceLast} day${ins.gym.daysSinceLast === 1 ? "" : "s"} ago.`}
@@ -156,8 +160,8 @@ export function FitnessView({ data }: { data: FitnessData }) {
                 <p className="mt-3 text-sm text-muted">Log the same lift in two sessions and its trend shows up here.</p>
               ) : (
                 <ul className="divide-y divide-border">
-                  {ins.gym.lifts.map((l) => (
-                    <li key={l.name} className="grid grid-cols-[minmax(0,1fr)_5.5rem_4.5rem] items-center gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_8rem_6rem]">
+                  {ins.gym.lifts.map((l, i) => (
+                    <li key={l.name} style={d(500 + i * 90)} className="fx-rise fx-hover grid grid-cols-[minmax(0,1fr)_5.5rem_4.5rem] items-center gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_8rem_6rem]">
                       <div className="min-w-0">
                         <p className="flex items-center gap-2 text-[15px]">
                           <span className="truncate">{l.name}</span>
@@ -195,9 +199,9 @@ export function FitnessView({ data }: { data: FitnessData }) {
 
         {/* Steps, running, heart */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
-          <Card className="rounded-3xl">
+          <Card className="fx-rise rounded-3xl" style={d(360)}>
             <SectionLabel>Steps</SectionLabel>
-            <p className="mt-3 font-mono text-4xl font-medium tracking-tight tabular-nums">{ins.steps.today?.toLocaleString("en-US") ?? "–"}</p>
+            <p className="mt-3 font-mono text-4xl font-medium tracking-tight tabular-nums">{ins.steps.today != null ? <CountUp value={ins.steps.today} delay={450} /> : "–"}</p>
             <GoalMeter value={ins.steps.today} goal={data.goals.steps} className="mt-3" />
             <p className="mt-2 text-xs text-muted-soft">Goal {data.goals.steps.toLocaleString("en-US")}</p>
             <div className="mt-5"><Trend values={days.map((d) => d.steps)} goal={data.goals.steps} /></div>
@@ -208,10 +212,10 @@ export function FitnessView({ data }: { data: FitnessData }) {
             </dl>
           </Card>
 
-          <Card className="rounded-3xl">
+          <Card className="fx-rise rounded-3xl" style={d(450)}>
             <SectionLabel>Running</SectionLabel>
             <p className="mt-3 font-mono text-4xl font-medium tracking-tight tabular-nums">
-              {ins.running.km7.toFixed(1)}
+              <CountUp value={ins.running.km7} kind="decimal1" delay={540} />
               <span className="ml-1.5 text-sm font-normal text-muted">km this week</span>
             </p>
             <p className="mt-1 text-xs text-muted-soft">
@@ -234,7 +238,7 @@ export function FitnessView({ data }: { data: FitnessData }) {
             )}
           </Card>
 
-          <Card className="rounded-3xl">
+          <Card className="fx-rise rounded-3xl" style={d(540)}>
             <SectionLabel>Heart</SectionLabel>
             <p className="mt-3 font-mono text-4xl font-medium tracking-tight tabular-nums">
               {today.restingHr ?? "–"}
@@ -254,13 +258,13 @@ export function FitnessView({ data }: { data: FitnessData }) {
 
         {/* What the numbers say */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-5">
-          <Card className="rounded-3xl p-5 sm:p-8">
+          <Card className="fx-rise rounded-3xl p-5 sm:p-8" style={d(630)}>
             <SectionLabel>What moves your recovery</SectionLabel>
             <h3 className="mt-2 max-w-md font-serif text-2xl uppercase leading-tight tracking-wide">Sleep against resting heart rate</h3>
             <div className="mt-5"><Scatter points={ins.correlation.points} /></div>
             <p className="mt-5 max-w-lg text-sm leading-relaxed text-muted">{ins.correlation.note}</p>
           </Card>
-          <Card className="rounded-3xl p-5 sm:p-8">
+          <Card className="fx-rise rounded-3xl p-5 sm:p-8" style={d(720)}>
             <SectionLabel>Good to know</SectionLabel>
             {ins.facts.length === 0 ? (
               <p className="mt-3 text-sm text-muted">Facts appear as your data builds up.</p>
@@ -283,12 +287,13 @@ function TrainingGrid({ grid }: { grid: Insights["grid"] }) {
   return (
     <div>
       <div className="grid grid-flow-col grid-rows-7 gap-1" role="img" aria-label="Training days over the last eight weeks">
-        {grid.map((c) => (
+        {grid.map((c, i) => (
           <span
             key={c.date}
+            style={{ "--d": 350 + Math.floor(i / 7) * 70 + (i % 7) * 14 } as CSSProperties}
             title={`${c.date}${c.gym ? " · gym" : ""}${c.run ? " · run" : ""}`}
             className={cn(
-              "aspect-square rounded-[5px]",
+              "fx-pop aspect-square rounded-[5px]",
               c.future ? "bg-transparent" : c.gym && c.run ? "bg-[linear-gradient(135deg,var(--success)_50%,var(--caramel)_50%)]" : c.gym ? "bg-success" : c.run ? "bg-caramel" : "bg-surface-sunken"
             )}
           />

@@ -1,77 +1,91 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
-import { average, formatSleep, type FitnessData } from "@/lib/fitness-types";
-import { DayBars, GoalMeter, SyncPill } from "./parts";
+import { cn } from "@/lib/utils";
+import { computeInsights } from "@/lib/fitness-insights";
+import { formatSleep, type FitnessData } from "@/lib/fitness-types";
+import { GoalMeter, RecoveryChip, StageBar, SyncPill, Trend } from "./parts";
 
-/** Dashboard centerpiece: today's steps up front, then sleep, heart rate and activity at a glance. */
+/** Dashboard centerpiece: the day's read first, then sleep, gym, steps and heart in the order that matters to you. */
 export function FitnessCard({ data }: { data: FitnessData }) {
-  const week = data.days.slice(-7);
+  const ins = computeInsights(data);
   const today = data.days[data.days.length - 1];
-  const hasAny = data.days.some((d) => d.steps != null || d.sleepMin != null);
-  const stepAvg = average(week.map((d) => d.steps));
-  const hrDelta =
-    today.restingHr != null && average(data.days.slice(-8, -1).map((d) => d.restingHr)) != null
-      ? Math.round(today.restingHr - average(data.days.slice(-8, -1).map((d) => d.restingHr))!)
-      : null;
+  const lastNight = [...data.days].reverse().find((d) => d.sleep && d.sleepMin != null);
+  // Rolling 7 days ending today, so the strip matches the "sessions in 7 days" number.
+  const byDate = new Map(ins.grid.map((c) => [c.date, c]));
+  const weekDots = data.days.slice(-7).map((d) => ({ date: d.date, gym: byDate.get(d.date)?.gym ?? false, run: byDate.get(d.date)?.run ?? false }));
 
   return (
     <Card className="rounded-3xl p-5 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="eyebrow">Body</p>
+        <div className="flex items-center gap-3">
+          <p className="eyebrow">Body</p>
+          <RecoveryChip state={ins.recovery.state} />
+        </div>
         <Link href="/fitness" className="text-xs text-muted hover:text-foreground">
           Fitness →
         </Link>
       </div>
 
-      {!hasAny ? (
-        <div className="mt-4">
-          <h2 className="font-serif text-3xl leading-[1.1] sm:text-4xl">Your numbers land here.</h2>
-          <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted">
-            Steps, sleep and resting heart rate show up once {data.deviceLabel} has synced for the first time.
+      <h2 className="mt-3 max-w-xl font-serif text-3xl leading-[1.1] sm:text-4xl">{ins.headline}</h2>
+
+      <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-6 border-t border-border-strong pt-6 sm:grid-cols-2">
+        {/* Sleep, first */}
+        <div className="min-w-0">
+          <p className="text-xs text-muted">Sleep</p>
+          <p className="mt-1 font-mono text-4xl font-medium tracking-tight tabular-nums">{formatSleep(ins.sleep.lastMin)}</p>
+          {lastNight?.sleep && <StageBar sleep={lastNight.sleep} className="mt-3" />}
+          <p className="mt-2 text-xs text-muted-soft">
+            {ins.sleep.debt7Min === 0 ? "No sleep debt this week" : `${formatSleep(ins.sleep.debt7Min)} short this week`}
+            {ins.sleep.regularity ? ` · ${ins.sleep.regularity}` : ""}
           </p>
         </div>
-      ) : (
-        <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:gap-10">
-          <div className="min-w-0">
-            <p className="text-xs text-muted">Steps today</p>
-            <p className="mt-1 font-mono text-5xl font-medium tracking-tight tabular-nums sm:text-6xl">
-              {today.steps?.toLocaleString("en-US") ?? "–"}
-            </p>
-            <GoalMeter value={today.steps} goal={data.goals.steps} className="mt-4" />
-            <p className="mt-2 text-xs text-muted-soft">
-              Goal {data.goals.steps.toLocaleString("en-US")}
-              {stepAvg != null && <> · 7-day average {Math.round(stepAvg).toLocaleString("en-US")}</>}
-            </p>
+
+        {/* Gym */}
+        <div className="min-w-0">
+          <p className="text-xs text-muted">Gym</p>
+          <p className="mt-1 font-mono text-4xl font-medium tracking-tight tabular-nums">
+            {ins.gym.sessions7}
+            <span className="ml-1.5 text-sm font-normal text-muted">sessions in 7 days</span>
+          </p>
+          <div className="mt-3 flex gap-1.5" aria-hidden>
+            {weekDots.map((c) => (
+              <span key={c.date} className={cn("h-2.5 flex-1 rounded-full", c.gym && c.run ? "bg-[linear-gradient(90deg,var(--success)_50%,var(--caramel)_50%)]" : c.gym ? "bg-success" : c.run ? "bg-caramel" : "bg-surface-sunken")} />
+            ))}
           </div>
-          <div className="min-w-0">
-            <p className="mb-3 text-xs text-muted">Last 7 days</p>
-            <DayBars days={week} pick={(d) => d.steps} goal={data.goals.steps} label="Steps for the last 7 days" />
-          </div>
+          <p className="mt-2 text-xs text-muted-soft">
+            {ins.gym.daysSinceLast == null ? "No sessions yet" : ins.gym.daysSinceLast === 0 ? "Trained today" : `Last session ${ins.gym.daysSinceLast} d ago`}
+            {ins.running.km7 > 0 ? ` · ${ins.running.km7.toFixed(1)} km run` : ""}
+          </p>
         </div>
-      )}
 
-      {hasAny && (
-        <dl className="mt-6 grid grid-cols-3 gap-x-4 border-t border-border-strong pt-5 sm:divide-x sm:divide-border-strong">
-          {[
-            { k: "Sleep", v: formatSleep(today.sleepMin), s: `goal ${formatSleep(data.goals.sleepMin)}` },
-            {
-              k: "Resting HR",
-              v: today.restingHr != null ? `${today.restingHr}` : "–",
-              s: hrDelta == null ? "bpm" : `bpm · ${hrDelta > 0 ? "+" : ""}${hrDelta} vs week`,
-            },
-            { k: "Active", v: today.activeMin != null ? `${today.activeMin}` : "–", s: `min · goal ${data.goals.activeMin}` },
-          ].map((s, i) => (
-            <div key={s.k} className={i > 0 ? "sm:pl-6" : ""}>
-              <dt className="text-xs text-muted">{s.k}</dt>
-              <dd className="mt-1 font-mono text-xl font-medium tracking-tight tabular-nums sm:text-3xl">{s.v}</dd>
-              <p className="mt-0.5 text-[11px] text-muted-soft sm:text-xs">{s.s}</p>
-            </div>
-          ))}
-        </dl>
-      )}
+        {/* Steps */}
+        <div className="min-w-0">
+          <p className="text-xs text-muted">Steps</p>
+          <p className="mt-1 font-mono text-4xl font-medium tracking-tight tabular-nums">{today.steps?.toLocaleString("en-US") ?? "–"}</p>
+          <GoalMeter value={today.steps} goal={data.goals.steps} className="mt-3" />
+          <p className="mt-2 text-xs text-muted-soft">
+            Goal {data.goals.steps.toLocaleString("en-US")}
+            {ins.steps.avg7 != null ? ` · 7-day average ${Math.round(ins.steps.avg7).toLocaleString("en-US")}` : ""}
+          </p>
+        </div>
 
-      <div className="mt-5">
-        <SyncPill lastSync={data.lastSync} device={data.deviceLabel} />
+        {/* Heart */}
+        <div className="min-w-0">
+          <p className="text-xs text-muted">Resting heart rate</p>
+          <p className="mt-1 font-mono text-4xl font-medium tracking-tight tabular-nums">
+            {today.restingHr ?? "–"}
+            <span className="ml-1.5 text-sm font-normal text-muted">bpm</span>
+          </p>
+          <Trend values={data.days.slice(-14).map((d) => d.restingHr)} band={ins.recovery.rhr ? { mean: ins.recovery.rhr.mean, sd: ins.recovery.rhr.sd } : undefined} className="mt-1 h-10" />
+          <p className="mt-1 text-xs text-muted-soft">
+            {today.hrv != null ? `HRV ${today.hrv} ms` : "No HRV yet"}
+            {ins.recovery.hrv ? ` · norm ${Math.round(ins.recovery.hrv.mean)}` : ""}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-6">
+        <SyncPill minutesAgo={data.syncedMinutesAgo} device={data.deviceLabel} sample={data.isSample} />
       </div>
     </Card>
   );

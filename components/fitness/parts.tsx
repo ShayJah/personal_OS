@@ -226,7 +226,10 @@ export function Trend({
   const span = max - min || 1;
   const W = 200;
   const H = 60;
-  const x = (i: number) => (i / (values.length - 1)) * W;
+  // Stretch across the days that have data, so a new device with 3 days still draws a full-width line.
+  const firstI = real[0].i;
+  const lastI = real[real.length - 1].i;
+  const x = (i: number) => ((i - firstI) / (lastI - firstI || 1)) * W;
   const y = (v: number) => 6 + (1 - (v - min) / span) * (H - 12);
   const d = real.map((p, k) => `${k ? "L" : "M"}${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
   const end = real[real.length - 1];
@@ -328,4 +331,18 @@ export function RecoveryChip({ state }: { state: "primed" | "steady" | "strained
   } as const;
   const [label, cls] = map[state];
   return <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium", cls)}>{label}</span>;
+}
+
+/** Placeholder for a chart that needs more data. Says exactly how much more, so the empty space has a purpose. */
+export function GhostPanel({ title, have, need, unit, className }: { title: string; have: number; need: number; unit: string; className?: string }) {
+  const left = Math.max(0, need - have);
+  return (
+    <div className={cn("flex min-h-36 flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border-strong px-5 py-6 text-center", className)}>
+      <p className="text-sm text-muted">{title}</p>
+      <p className="font-mono text-xs text-muted-soft">
+        {have} of {need} {unit}{need === 1 ? "" : "s"}
+        {left > 0 ? ` · ${left} more to go` : ""}
+      </p>
+    </div>
+  );
 }

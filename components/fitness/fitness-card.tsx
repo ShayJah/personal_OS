@@ -4,9 +4,11 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { computeInsights } from "@/lib/fitness-insights";
 import { buildWeekPlan, ringFractions } from "@/lib/fitness-plan";
+import { computeProgress } from "@/lib/fitness-progress";
 import { formatSleep, type FitnessData, type PlannedSession } from "@/lib/fitness-types";
 import { CountUp } from "./count-up";
 import { ActivityRings } from "./rings";
+import { ProgressStrip } from "./getting-to-know-you";
 import { SessionLegend, WeekStrip } from "./week-plan";
 import { GoalMeter, StageBar, SyncPill, Trend } from "./parts";
 
@@ -14,6 +16,7 @@ import { GoalMeter, StageBar, SyncPill, Trend } from "./parts";
 export function FitnessCard({ data, planned = [], timezone = "UTC" }: { data: FitnessData; planned?: PlannedSession[]; timezone?: string }) {
   const ins = computeInsights(data);
   const fr = ringFractions(data, ins);
+  const progress = computeProgress(data);
   const plan = buildWeekPlan(data, ins, data.isSample ? [] : planned, timezone);
   const today = data.days[data.days.length - 1];
   const lastNight = [...data.days].reverse().find((d) => d.sleep && d.sleepMin != null);
@@ -47,11 +50,17 @@ export function FitnessCard({ data, planned = [], timezone = "UTC" }: { data: Fi
         </ActivityRings>
 
         <div className="min-w-0 space-y-4">
-          <p className="text-[15px] leading-snug text-muted">{ins.headline}</p>
+          <p className="text-[15px] leading-snug text-muted">{ins.recovery.state !== "unknown" ? ins.headline : progress.phase === "empty" ? progress.message : "Early days. Keep wearing it, and this fills in."}</p>
           <WeekStrip plan={plan} />
           <SessionLegend />
         </div>
       </div>
+
+      {progress.phase !== "established" && (
+        <div className="mt-6">
+          <ProgressStrip progress={progress} />
+        </div>
+      )}
 
       <div className="mt-7 grid grid-cols-1 gap-x-8 gap-y-6 border-t border-border-strong pt-6 sm:grid-cols-2">
         <div className="min-w-0">

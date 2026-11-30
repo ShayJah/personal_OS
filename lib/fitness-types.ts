@@ -126,3 +126,11 @@ export interface PlannedSession {
   endAt: string;
   taskId: string | null;
 }
+
+export function formatAgo(minutes: number | null): string {
+  if (minutes == null) return "never";
+  if (minutes < 2) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 1440) return `${Math.round(minutes / 60)} h ago`;
+  return `${Math.round(minutes / 1440)} d ago`;
+}

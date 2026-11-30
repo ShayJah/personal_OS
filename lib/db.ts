@@ -2,7 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import { decryptSecret, encryptSecret } from "@/lib/secrets";
 
 // Tokens and API keys on these models are encrypted on write and decrypted on read, so no caller handles ciphertext.
-const SECRET_MODELS = ["GoogleCalendarConnection", "GmailConnection", "HevyConnection"];
+const SECRET_MODELS = ["GoogleCalendarConnection", "GmailConnection", "GoogleHealthConnection", "HevyConnection"];
 const SECRET_FIELDS = ["accessToken", "refreshToken", "apiKey"];
 
 function mapSecrets(value: unknown, fn: (s: string) => string) {

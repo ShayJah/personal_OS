@@ -215,3 +215,8 @@ textarea::placeholder {
 @keyframes fx-pop { from { opacity: 0; transform: scale(0.4); } }
 @keyframes fx-slide { from { left: 50%; } }
 @keyframes fx-ping { 75%, 100% { transform: scale(2.6); opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-ring { animation: fx-ring 1.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--d, 0) * 1ms); }
+}
+@keyframes fx-ring { from { stroke-dasharray: 0.0001 1; } }

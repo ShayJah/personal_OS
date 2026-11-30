@@ -6,7 +6,7 @@ import { TodayTasks, type TodayTask } from "./today-tasks";
 import { HabitCheckin, type HabitItem } from "./habit-checkin";
 import { NotificationsCard } from "./notifications-card";
 import { FitnessCard } from "@/components/fitness/fitness-card";
-import type { FitnessData } from "@/lib/fitness-types";
+import { SESSION_STYLE, workoutKind, type FitnessData, type PlannedSession } from "@/lib/fitness-types";
 
 function headline(dueToday: number, overdue: number) {
   if (overdue > 0 && dueToday > 0) return "A full day, and a backlog to clear.";
@@ -35,6 +35,8 @@ export type TodayViewProps = {
   }[];
   events: { id: string; title: string; location: string | null; startAt: Date }[];
   fitness: FitnessData;
+  plannedSessions: PlannedSession[];
+  timezone: string;
   followUps: {
     total: number;
     records: {
@@ -59,6 +61,8 @@ export function TodayView({
   events,
   followUps,
   fitness,
+  plannedSessions,
+  timezone,
 }: TodayViewProps) {
   const habitsDone = habits.filter((h) => h.done).length;
   const weekday = now.toLocaleDateString(undefined, { weekday: "long" });
@@ -125,7 +129,7 @@ export function TodayView({
             </div>
           </Card>
 
-          <FitnessCard data={fitness} />
+          <FitnessCard data={fitness} planned={plannedSessions} timezone={timezone} />
         </div>
 
         <aside className="space-y-4 lg:space-y-5">
@@ -140,19 +144,22 @@ export function TodayView({
               <p className="mt-3 text-sm text-muted">Nothing scheduled. Your day is open.</p>
             ) : (
               <ul className="mt-3 space-y-3">
-                {events.map((event) => (
+                {events.map((event) => {
+                  const kind = workoutKind(event.title);
+                  return (
                   <li key={event.id} className="flex gap-3">
                     <span className="w-16 shrink-0 pt-0.5 font-mono text-xs text-muted">
                       {formatTime(event.startAt)}
                     </span>
-                    <span className="min-w-0 flex-1 border-l-2 border-accent/40 pl-3">
+                    <span className={cn("min-w-0 flex-1 border-l-2 pl-3", kind ? SESSION_STYLE[kind].border : "border-accent/40")}>
                       <span className="block truncate text-[15px]">{event.title}</span>
                       {event.location && (
                         <span className="block truncate text-xs text-muted">{event.location}</span>
                       )}
                     </span>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             )}
           </Card>

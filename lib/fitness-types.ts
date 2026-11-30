@@ -98,3 +98,31 @@ export function formatPace(minPerKm: number | null): string {
   const s = Math.round((minPerKm - m) * 60);
   return s === 60 ? `${m + 1}:00` : `${m}:${String(s).padStart(2, "0")}`;
 }
+
+/* ---------- sessions shared by fitness, calendar and dashboard ---------- */
+
+export type SessionKind = "gym" | "run";
+
+/** Calendar events are tagged by title prefix ("Gym · Legs", "Run · 8 km"), so no schema change is needed and Google Calendar round-trips it. */
+export function workoutKind(title: string): SessionKind | null {
+  if (/^\s*(gym|lift|lifting|strength|workout)\b/i.test(title)) return "gym";
+  if (/^\s*(run|running|jog)\b/i.test(title)) return "run";
+  return null;
+}
+
+/** One palette for sessions everywhere: gym is olive, run is caramel. */
+export const SESSION_STYLE: Record<SessionKind, { label: string; dot: string; soft: string; border: string }> = {
+  gym: { label: "Gym", dot: "bg-success", soft: "bg-success-soft", border: "border-l-success" },
+  run: { label: "Run", dot: "bg-caramel", soft: "bg-warning-soft", border: "border-l-caramel" },
+};
+
+export interface PlannedSession {
+  id: string;
+  kind: SessionKind;
+  title: string;
+  /** YYYY-MM-DD in UTC, matching FitnessDay.date */
+  date: string;
+  startAt: string;
+  endAt: string;
+  taskId: string | null;
+}

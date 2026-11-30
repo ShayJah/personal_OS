@@ -15,6 +15,8 @@ import {
 
 const DAY_MS = 86_400_000;
 const WEARABLE_SOURCE = "fitbit";
+/** Metric sources that feed this page. Runs from Strava (source "strava") are merged with the watch, Strava preferred. */
+const SOURCES = [WEARABLE_SOURCE, "strava"];
 const WINDOW_DAYS = 30;
 
 /** "23:12" -> minutes after 18:00 (so 23:12 -> 312, 06:58 -> 778). */
@@ -71,8 +73,8 @@ export async function getFitnessData(userId: string): Promise<FitnessData> {
 
   const [metrics, workouts, latest] = await Promise.all([
     prisma.metric.findMany({
-      where: { userId, source: WEARABLE_SOURCE, date: { gte: since } },
-      select: { kind: true, value: true, date: true, meta: true },
+      where: { userId, source: { in: SOURCES }, date: { gte: since } },
+      select: { kind: true, value: true, date: true, meta: true, source: true },
     }),
     listWorkouts(userId, 40),
     prisma.metric.findFirst({
@@ -88,7 +90,11 @@ export async function getFitnessData(userId: string): Promise<FitnessData> {
   for (const m of metrics) {
     const key = m.date.toISOString().slice(0, 10);
     if (!byDay.has(key)) byDay.set(key, new Map());
-    byDay.get(key)!.set(m.kind, { value: Number(m.value), meta: m.meta });
+    const row = byDay.get(key)!;
+    // Strava is the better source for runs; everything else comes from the wearable.
+    if (m.source === "strava" && m.kind !== METRIC_KINDS.runKm) continue;
+    if (m.source !== "strava" && m.kind === METRIC_KINDS.runKm && row.get(m.kind)) continue;
+    row.set(m.kind, { value: Number(m.value), meta: m.meta });
   }
 
   const days: FitnessDay[] = [];

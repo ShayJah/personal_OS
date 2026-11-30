@@ -4,6 +4,10 @@ import { listEventsForRange, startOfWeek, addDays, syncFromGoogle } from "@/lib/
 import { isConnected as isGoogleCalendarConnected } from "@/lib/google-calendar";
 import { prisma } from "@/lib/db";
 import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { getTrainingForRange } from "@/lib/training";
+import { SESSION_STYLE } from "@/lib/fitness-types";
+import { DaySleep, DayTrainingChips } from "@/components/fitness/day-training";
 import { EventRow } from "./event-row";
 import { NewEventForm } from "./new-event-form";
 
@@ -30,7 +34,8 @@ export default async function CalendarPage({
     await syncFromGoogle(session.user.id, weekStart, weekEnd);
   }
 
-  const [events, tasks] = await Promise.all([
+  const [training, events, tasks] = await Promise.all([
+    getTrainingForRange(session.user.id, weekStart, weekEnd),
     listEventsForRange(session.user.id, weekStart, weekEnd),
     prisma.task.findMany({
       where: { userId: session.user.id, completed: false },
@@ -96,13 +101,26 @@ export default async function CalendarPage({
 
       <NewEventForm tasks={tasks} defaultStart={weekStart} />
 
+      <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted">
+        <span className="inline-flex items-center gap-1.5"><span className={cn("size-2.5 rounded-full", SESSION_STYLE.gym.dot)} />Gym</span>
+        <span className="inline-flex items-center gap-1.5"><span className={cn("size-2.5 rounded-full", SESSION_STYLE.run.dot)} />Run</span>
+        <Link href="/fitness" className="ml-auto underline underline-offset-2 hover:text-foreground">Fitness →</Link>
+      </p>
+
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
-        {days.map((day, i) => (
-          <Card key={day.toISOString()} className="space-y-2">
-            <p className="eyebrow">
-              {DAY_LABELS[i]}{" "}
-              {day.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
-            </p>
+        {days.map((day, i) => {
+          const t = training[day.toISOString().slice(0, 10)];
+          const isToday = day.toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10);
+          return (
+          <Card key={day.toISOString()} className={cn("space-y-2", isToday && "ring-2 ring-foreground/70")}>
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="eyebrow">
+                {DAY_LABELS[i]}{" "}
+                {day.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+              </p>
+              <DaySleep t={t} />
+            </div>
+            <DayTrainingChips t={t} />
             {eventsByDay[i].length === 0 ? (
               <p className="text-xs text-muted-soft">No events</p>
             ) : (
@@ -113,7 +131,8 @@ export default async function CalendarPage({
               </div>
             )}
           </Card>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

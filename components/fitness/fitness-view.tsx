@@ -2,13 +2,17 @@ import type { CSSProperties } from "react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { computeInsights, type Insights } from "@/lib/fitness-insights";
+import { buildWeekPlan, ringFractions } from "@/lib/fitness-plan";
+import type { FitnessContext } from "@/lib/training";
 import { formatClock, formatPace, formatSleep, type FitnessData } from "@/lib/fitness-types";
 import { CountUp } from "./count-up";
+import { ActivityRings } from "./rings";
+import { Connections } from "./connections";
+import { SessionLegend, WeekPlan, WeekStrip } from "./week-plan";
 import {
   BaselineStrip,
   GoalMeter,
   Hypnogram,
-  RecoveryChip,
   Scatter,
   SleepWindows,
   StageBar,
@@ -20,6 +24,7 @@ import {
 const longDay = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 const shortDay = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 
+const today0 = (data: FitnessData) => data.days[data.days.length - 1];
 const d = (ms: number) => ({ "--d": ms }) as CSSProperties;
 
 function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "good" | "bad" }) {
@@ -41,8 +46,18 @@ function SectionLabel({ children, aside }: { children: React.ReactNode; aside?: 
   );
 }
 
-export function FitnessView({ data }: { data: FitnessData }) {
+export function FitnessView({ data, context }: { data: FitnessData; context: FitnessContext }) {
   const ins: Insights = computeInsights(data);
+  const fr = ringFractions(data, ins);
+  const plan = buildWeekPlan(data, ins, data.isSample ? [] : context.planned, context.timezone);
+  const stateColor = { primed: "text-success", steady: "text-accent", strained: "text-danger", unknown: "text-muted" }[ins.recovery.state];
+  const stateWord = { primed: "Primed", steady: "Steady", strained: "Strained", unknown: "Learning" }[ins.recovery.state];
+  const tiles = [
+    { label: "Sleep", color: "var(--violet)", value: formatSleep(ins.sleep.lastMin), sub: `goal ${formatSleep(data.goals.sleepMin)}` },
+    { label: "Gym", color: "var(--success)", value: `${ins.gym.sessions7}/${fr.gymTarget}`, sub: "sessions, 7 days" },
+    { label: "Steps", color: "var(--accent)", value: today0(data).steps?.toLocaleString("en-US") ?? "–", sub: `goal ${data.goals.steps.toLocaleString("en-US")}` },
+    { label: "Active", color: "var(--info)", value: today0(data).activeMin != null ? `${today0(data).activeMin} min` : "–", sub: `goal ${data.goals.activeMin} min` },
+  ];
   const days = data.days;
   const today = days[days.length - 1];
   const last14 = days.slice(-14);
@@ -66,27 +81,52 @@ export function FitnessView({ data }: { data: FitnessData }) {
       )}
 
       <div className="space-y-4 lg:space-y-5">
-        {/* Briefing */}
-        <Card className="fx-rise rounded-3xl p-5 sm:p-8" style={d(0)}>
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
-            <div className="min-w-0">
-              <div className="flex items-center gap-3">
-                <p className="eyebrow">Today&apos;s read</p>
-                <RecoveryChip state={ins.recovery.state} />
-              </div>
-              <h2 className="mt-3 max-w-2xl font-serif text-3xl leading-[1.1] sm:text-4xl">{ins.headline}</h2>
-              {ins.summary && <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">{ins.summary}</p>}
+        {/* Hero: the day as a picture first, words second */}
+        <Card className="fx-rise rounded-3xl p-5 sm:p-8">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] md:items-center md:gap-12">
+            <div>
+              <ActivityRings
+                label={`Sleep ${Math.round(fr.sleep * 100)}% of goal, gym ${ins.gym.sessions7} of ${fr.gymTarget} sessions, steps ${Math.round(fr.steps * 100)}% of goal, active minutes ${Math.round(fr.active * 100)}% of goal`}
+                rings={[
+                  { key: "sleep", label: "Sleep", fraction: fr.sleep, color: "var(--violet)" },
+                  { key: "gym", label: "Gym", fraction: fr.gym, color: "var(--success)" },
+                  { key: "steps", label: "Steps", fraction: fr.steps, color: "var(--accent)" },
+                  { key: "active", label: "Active", fraction: fr.active, color: "var(--info)" },
+                ]}
+              >
+                <p className="font-mono text-2xl font-medium leading-none tabular-nums sm:text-[1.75rem]">
+                  {ins.sleep.lastMin != null ? <CountUp value={ins.sleep.lastMin} kind="sleep" delay={400} /> : "–"}
+                </p>
+                <p className={cn("mt-2 text-[11px] font-semibold uppercase tracking-[0.14em]", stateColor)}>{stateWord}</p>
+              </ActivityRings>
+              <p className="mt-5 text-center text-[15px] leading-snug text-muted md:text-left">{ins.headline}</p>
             </div>
-            <div className="min-w-0 space-y-5 lg:border-l lg:border-border-strong lg:pl-10">
-              <p className="eyebrow">Against your own norm</p>
-              {ins.recovery.hrv && <BaselineStrip label="HRV" unit="ms" b={ins.recovery.hrv} />}
-              {ins.recovery.rhr && <BaselineStrip label="Resting heart rate" unit="bpm" b={ins.recovery.rhr} lowerIsBetter />}
-              {!ins.recovery.hrv && !ins.recovery.rhr && (
-                <p className="text-sm text-muted">Needs about five days of heart data to draw your range.</p>
-              )}
-              <p className="text-[11px] leading-snug text-muted-soft">
-                Compared with your last 28 days, not a population chart. A guide for training, not medical advice.
-              </p>
+
+            <div className="min-w-0 space-y-7">
+              <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-2 xl:grid-cols-4">
+                {tiles.map((t, i) => (
+                  <li key={t.label} style={d(200 + i * 80)} className="fx-rise rounded-2xl bg-surface-sunken/55 p-3.5">
+                    <p className="flex items-center gap-2 text-xs text-muted">
+                      <span className="size-2.5 rounded-full" style={{ background: t.color }} />
+                      {t.label}
+                    </p>
+                    <p className="mt-1.5 font-mono text-xl font-medium tracking-tight tabular-nums">{t.value}</p>
+                    <p className="mt-0.5 text-[11px] text-muted-soft">{t.sub}</p>
+                  </li>
+                ))}
+              </ul>
+
+              <div>
+                <SectionLabel aside="Open calendar →">This week</SectionLabel>
+                <div className="mt-3"><WeekStrip plan={plan} /></div>
+                <div className="mt-3"><SessionLegend /></div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 border-t border-border-strong pt-6 sm:grid-cols-2">
+                {ins.recovery.hrv && <BaselineStrip label="HRV against your norm" unit="ms" b={ins.recovery.hrv} />}
+                {ins.recovery.rhr && <BaselineStrip label="Resting HR against your norm" unit="bpm" b={ins.recovery.rhr} lowerIsBetter />}
+                {!ins.recovery.hrv && !ins.recovery.rhr && <p className="text-sm text-muted">Needs about five days of heart data to draw your range.</p>}
+              </div>
             </div>
           </div>
         </Card>
@@ -197,6 +237,20 @@ export function FitnessView({ data }: { data: FitnessData }) {
           </div>
         </Card>
 
+        {/* Plan */}
+        <Card className="fx-rise rounded-3xl p-5 sm:p-8" style={d(300)}>
+          <SectionLabel aside={context.connections.googleCalendar ? "Syncs to Google Calendar" : "Calendar and tasks"}>This week</SectionLabel>
+          <h3 className="mt-2 max-w-md font-serif text-2xl uppercase leading-tight tracking-wide">What you did and what is next</h3>
+          <div className="mt-3">
+            <WeekPlan plan={plan} timezone={context.timezone} canPlan={!data.isSample} />
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-muted-soft">
+            {data.isSample
+              ? "Suggestions here come from the sample data. After your first sync they follow your real training days."
+              : "Suggestions follow the weekdays you usually train. Adding one creates a calendar event and a linked task due that day."}
+          </p>
+        </Card>
+
         {/* Steps, running, heart */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
           <Card className="fx-rise rounded-3xl" style={d(360)}>
@@ -277,6 +331,19 @@ export function FitnessView({ data }: { data: FitnessData }) {
             )}
           </Card>
         </div>
+
+        {/* How it fits together */}
+        <Card className="fx-rise rounded-3xl p-5 sm:p-8" style={d(800)}>
+          <SectionLabel>How it fits together</SectionLabel>
+          <Connections
+            rows={[
+              { name: data.deviceLabel, feeds: "Sleep, steps, heart rate, HRV, active minutes", state: data.isSample || data.syncedMinutesAgo == null ? "off" : "on", detail: data.syncedMinutesAgo == null ? "" : data.syncedMinutesAgo < 60 ? `${data.syncedMinutesAgo} min ago` : `${Math.round(data.syncedMinutesAgo / 60)} h ago` },
+              { name: "Hevy", feeds: "Gym sessions and lift trends", state: context.connections.hevy ? "on" : "off", detail: "Connected" },
+              { name: "Google Calendar", feeds: "Planned sessions appear as events, linked to a task", state: context.connections.googleCalendar ? "on" : "off", detail: "Two-way sync" },
+              { name: "Strava", feeds: "Runs, merged with your watch and preferred when both exist", state: "soon", detail: "Not set up yet" },
+            ]}
+          />
+        </Card>
       </div>
     </div>
   );

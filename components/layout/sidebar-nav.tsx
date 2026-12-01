@@ -17,6 +17,7 @@ const NAV_ITEMS = [
   { href: "/fitness", label: "Fitness" },
   { href: "/goals", label: "Goals" },
   { href: "/reports", label: "Reports" },
+  { href: "/agents", label: "Agents" },
   { href: "/study", label: "Study" },
   { href: "/share-links", label: "Share" },
 ];

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useActionState, useEffect, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AgentLogo } from "@/components/agents/agent-glyph";
 import { AGENT_ROSTER, agentByKey, type AgentKey } from "@/lib/my-agents/roster";
@@ -10,16 +10,17 @@ import { handOffTasks, type HandOffState } from "./actions";
 
 const field = "w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-base sm:text-sm";
 
-const STEPS = ["Write one task per line", "Each line goes to the best agent", "It lands in Queued on the board"];
+const STEPS = ["Write one task per line", "Each line goes to the best agent", "It lands in Queued, under Work"];
 
 type Projects = { id: string; name: string }[];
 
 /**
- * One clean button. Pressing it opens a sheet that says what will happen, shows who gets each line as you type,
- * and keeps the extra fields folded away until you want them.
+ * One clean button. Pressing it opens a panel right under it, in the page, that says what will happen,
+ * shows who gets each line as you type, and keeps the extra fields folded away until you want them.
  */
-export function HandOffButton({ projects, disabledReason, onDark = false }: { projects: Projects; disabledReason: string | null; onDark?: boolean }) {
+export function HandOffButton({ projects, disabledReason, hint }: { projects: Projects; disabledReason: string | null; hint?: string }) {
   const [open, setOpen] = useState(false);
+  const panelId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -29,37 +30,39 @@ export function HandOffButton({ projects, disabledReason, onDark = false }: { pr
   }, [open]);
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-haspopup="dialog"
-        className={cn(
-          "group inline-flex min-h-11 items-center gap-2 rounded-full py-1 pl-1.5 pr-5 text-sm font-semibold transition active:scale-[0.98]",
-          onDark ? "bg-[color:var(--oat-on-night)] text-night hover:bg-white" : "bg-foreground text-background hover:bg-foreground/85"
-        )}
-      >
-        <span
-          aria-hidden
-          className={cn(
-            "grid size-8 shrink-0 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-90",
-            onDark ? "bg-night text-[color:var(--oat-on-night)]" : "bg-background text-foreground"
-          )}
+    <div className="w-full">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls={panelId}
+          className="press group inline-flex min-h-11 items-center gap-2 rounded-full bg-foreground py-1 pl-1.5 pr-5 text-sm font-semibold text-background transition-colors hover:bg-foreground/85"
         >
-          <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <path d="M8 3v10M3 8h10" />
-          </svg>
-        </span>
-        Hand off a task
-      </button>
+          <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-background text-foreground">
+            <svg
+              viewBox="0 0 16 16"
+              className={cn("size-3.5 transition-transform duration-300", open && "rotate-45")}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <path d="M8 3v10M3 8h10" />
+            </svg>
+          </span>
+          {open ? "Close" : "Hand off a task"}
+        </button>
+        {hint && !open && <p className="text-sm text-muted">{hint}</p>}
+      </div>
 
-      {open && <HandOffSheet projects={projects} disabledReason={disabledReason} onClose={() => setOpen(false)} />}
-    </>
+      <div id={panelId}>{open && <HandOffPanel projects={projects} disabledReason={disabledReason} onClose={() => setOpen(false)} />}</div>
+    </div>
   );
 }
 
 /** Mounted only while open, so each opening starts with an empty form. */
-function HandOffSheet({ projects, disabledReason, onClose }: { projects: Projects; disabledReason: string | null; onClose: () => void }) {
+function HandOffPanel({ projects, disabledReason, onClose }: { projects: Projects; disabledReason: string | null; onClose: () => void }) {
   const [state, action, pending] = useActionState<HandOffState, FormData>(handOffTasks, { status: "idle" });
   const [text, setText] = useState("");
   const [to, setTo] = useState<"auto" | AgentKey>("auto");
@@ -68,31 +71,12 @@ function HandOffSheet({ projects, disabledReason, onClose }: { projects: Project
   const preview = useMemo(() => splitTasks(text).slice(0, 10).map((line) => ({ line, route: routeTask(line) })), [text]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-foreground/35 backdrop-blur-[2px]" />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Hand off a task"
-        className="fx-rise relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-border bg-surface p-5 shadow-2xl sm:rounded-3xl sm:p-6"
-        style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="eyebrow">Your agent team</p>
-            <h2 className="mt-1 font-serif text-3xl">Hand off a task</h2>
-          </div>
-          <button type="button" onClick={onClose} className="grid size-9 place-items-center rounded-full text-muted hover:bg-foreground/5" aria-label="Close">
-            <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-              <path d="m4 4 8 8M12 4l-8 8" />
-            </svg>
-          </button>
-        </div>
-
-        <ol className="mt-4 grid grid-cols-3 gap-2">
+    <div className="panel-in mt-3 rounded-3xl border border-border bg-surface p-4 sm:p-5">
+      <div role="region" aria-label="Hand off a task">
+        <ol className="grid grid-cols-3 gap-2">
           {STEPS.map((s, i) => (
             <li key={s} className="rounded-xl bg-surface-sunken/70 px-2.5 py-2 text-xs leading-snug text-muted">
-              <span className="mb-1 grid size-5 place-items-center rounded-full bg-foreground text-[10px] font-bold text-background">{i + 1}</span>
+              <span className="mb-1 grid size-5 place-items-center rounded-full bg-accent-soft text-[10px] font-bold text-accent">{i + 1}</span>
               {s}
             </li>
           ))}
@@ -101,7 +85,7 @@ function HandOffSheet({ projects, disabledReason, onClose }: { projects: Project
         {state.status === "ok" ? (
           <div className="mt-5 space-y-4">
             <p className="rounded-xl bg-success-soft px-3 py-3 text-sm text-success">
-              Added {state.created.map((c) => `${c.id} for ${c.agent}`).join(", ")}. They show under Queued on the board.
+              {state.created.length === 1 ? "Added one task" : `Added ${state.created.length} tasks`} for {[...new Set(state.created.map((c) => c.agent))].join(", ")}. They show under Queued in Work.
             </p>
             <Button type="button" onClick={onClose} className="w-full">
               Done
@@ -149,7 +133,7 @@ function HandOffSheet({ projects, disabledReason, onClose }: { projects: Project
                     key={a.key}
                     className={cn(
                       "inline-flex cursor-pointer items-center gap-1.5 rounded-full border py-1 pl-1 pr-3 text-xs transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent",
-                      to === a.key ? "border-foreground bg-foreground text-background" : "border-border-strong hover:bg-foreground/5"
+                      to === a.key ? "border-caramel bg-accent-soft text-foreground" : "border-border-strong hover:bg-foreground/5"
                     )}
                   >
                     <input type="radio" name="to" value={a.key} checked={to === a.key} onChange={() => setTo(a.key)} className="sr-only" />

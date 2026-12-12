@@ -54,7 +54,6 @@ export function QuickCaptureComposer({
 
   useEffect(() => {
     if (phase !== "recording") return;
-    setSeconds(0);
     const interval = setInterval(() => setSeconds((s) => s + 1), 1000);
     return () => clearInterval(interval);
   }, [phase]);
@@ -124,6 +123,7 @@ export function QuickCaptureComposer({
 
       mediaRecorderRef.current = recorder;
       recorder.start();
+      setSeconds(0);
       setPhase("recording");
     } catch {
       setError("Couldn't access the microphone. Check permissions.");
@@ -169,7 +169,7 @@ export function QuickCaptureComposer({
 
       {phase === "recording" && (
         <p className="flex items-center gap-2 text-xs text-danger">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-danger" />
+          <span className="h-2 w-2 rounded-full bg-danger" />
           Recording… {seconds}s
         </p>
       )}

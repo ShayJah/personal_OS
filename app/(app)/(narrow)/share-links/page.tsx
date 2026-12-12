@@ -11,7 +11,7 @@ export default async function ShareLinksPage() {
     <div className="max-w-2xl space-y-6">
       <div>
         <p className="eyebrow">Share</p>
-        <h1 className="mt-1 font-serif text-3xl">Shared links</h1>
+        <h1 className="mt-1 font-serif text-4xl sm:text-5xl">Shared links</h1>
         <p className="mt-1 text-sm text-muted">
           Manage links to your progress pages and reports
         </p>

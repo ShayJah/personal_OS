@@ -60,7 +60,7 @@ export default async function CalendarPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="eyebrow">Schedule</p>
-          <h1 className="mt-1 font-serif text-3xl">Calendar</h1>
+          <h1 className="mt-1 font-serif text-4xl sm:text-5xl">Calendar</h1>
           <p className="mt-1 text-sm text-muted">
             {rangeLabel}
             {connected ? (

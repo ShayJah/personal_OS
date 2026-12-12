@@ -13,7 +13,7 @@ export default async function CapturePage() {
     <div className="space-y-6">
       <div>
         <p className="eyebrow">Capture</p>
-        <h1 className="mt-1 font-serif text-3xl">Quick capture</h1>
+        <h1 className="mt-1 font-serif text-4xl sm:text-5xl">Quick capture</h1>
         <p className="mt-1 text-sm text-muted">
           Get it out of your head. Classify it later.
         </p>

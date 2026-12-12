@@ -1,9 +1,6 @@
-import { loadAgentsData } from "../load";
-import { MoreView } from "./more-view";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Behind the scenes" };
-
-export default async function AgentsMorePage({ searchParams }: { searchParams: Promise<{ demo?: string }> }) {
-  const { demo } = await searchParams;
-  return <MoreView {...await loadAgentsData(demo)} />;
+// Up for grabs, the schedule and the project notes are views on the agents page now.
+export default function AgentsMorePage() {
+  redirect("/agents#autopilot");
 }

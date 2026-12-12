@@ -1,4 +1,3 @@
-import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import { requireSession } from "@/lib/auth/dal";
 import { OPERATING_GUIDELINES } from "@/lib/my-agents/guidelines";
@@ -12,10 +11,8 @@ export default async function AgentGuidelinesPage() {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
       <div>
-        <Link href="/agents" className="text-sm text-muted underline">
-          My agents
-        </Link>
-        <h1 className="mt-2 font-serif text-4xl font-extrabold uppercase tracking-wide">Operating guidelines</h1>
+        <p className="eyebrow">My agents</p>
+        <h1 className="mt-1 font-serif text-4xl sm:text-5xl">Operating guidelines</h1>
         <p className="mt-1 text-sm text-muted">How Claude, Instinct, Muse and Gemini split work, share context and stay safe.</p>
       </div>
 

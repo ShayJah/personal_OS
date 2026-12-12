@@ -110,7 +110,7 @@ export function Composer({ ideas }: { ideas: ContentIdea[] }) {
               key={k}
               type="button"
               onClick={() => setPreview(k)}
-              className={cn("rounded-full px-2.5 py-1 text-xs transition", k === shown ? "bg-night text-[color:var(--oat-on-night)]" : "text-muted hover:bg-foreground/5")}
+              className={cn("rounded-full px-2.5 py-1 text-xs transition", k === shown ? "bg-accent-soft font-medium text-foreground" : "text-muted hover:bg-foreground/5")}
             >
               {platformByKey(k).mark}
             </button>
@@ -120,14 +120,14 @@ export function Composer({ ideas }: { ideas: ContentIdea[] }) {
         {shown ? (
           <article key={shown} className="fx-pop mt-2 overflow-hidden rounded-2xl border border-border bg-surface">
             <header className="flex items-center gap-2 px-3 py-2.5">
-              <span className="size-7 rounded-full bg-gradient-to-br from-caramel to-accent" />
+              <span className="size-7 rounded-full bg-accent-soft" />
               <span className="text-sm font-semibold">you</span>
               <span className="ml-auto">
                 <PlatformMark platform={shown} />
               </span>
             </header>
             {shown !== "x" && shown !== "threads" && shown !== "linkedin" && (
-              <div className="media-placeholder relative grid aspect-[4/5] place-items-center bg-night text-[color:var(--oat-on-night)]/50">
+              <div className="media-placeholder relative grid aspect-[4/5] place-items-center bg-surface-sunken text-muted">
                 <span className="text-xs">Your {platformByKey(shown).formats[0].toLowerCase()} goes here</span>
               </div>
             )}
@@ -152,7 +152,7 @@ export function Composer({ ideas }: { ideas: ContentIdea[] }) {
             type="button"
             disabled
             title="Posting is off until you connect accounts"
-            className="flex-1 cursor-not-allowed rounded-xl bg-night px-3 py-2 text-sm text-[color:var(--oat-on-night)] opacity-50"
+            className="flex-1 cursor-not-allowed rounded-xl bg-foreground px-3 py-2 text-sm text-background opacity-50"
           >
             Schedule
           </button>

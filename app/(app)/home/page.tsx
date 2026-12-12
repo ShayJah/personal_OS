@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// Home base now lives on Today: agents, spend, what shipped and body stats are all in one place.
+// The old home base. Home is now the dashboard.
 export default function HomeBasePage() {
-  redirect("/dashboard#agents");
+  redirect("/dashboard");
 }

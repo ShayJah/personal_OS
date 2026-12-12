@@ -13,8 +13,8 @@ export function TaskCard({ task, projects, index = 0, emphasis = false }: { task
   return (
     <li
       className={cn(
-        "fx-rise ag-lift relative overflow-hidden rounded-xl border bg-surface py-3 pl-4 pr-3",
-        emphasis ? "border-caramel/50 shadow-[0_6px_20px_-12px_rgba(143,90,42,0.6)]" : "border-border",
+        "fx-rise relative overflow-hidden rounded-xl border bg-surface py-3 pl-4 pr-3",
+        emphasis ? "border-caramel/50" : "border-border",
         done && "bg-surface/70"
       )}
       style={{ "--d": 80 + index * 60 } as CSSProperties}
@@ -23,17 +23,7 @@ export function TaskCard({ task, projects, index = 0, emphasis = false }: { task
       <div className="flex items-center gap-2 text-xs text-muted">
         <AgentLogo agent={task.toKey} className="size-5 shrink-0" />
         <span className="font-semibold text-foreground">{agent?.name ?? (task.to || "Unassigned")}</span>
-        <span className="font-mono text-[11px] text-muted-soft">{task.id}</span>
-        {task.priority && (
-          <span
-            className={cn(
-              "ml-auto rounded px-1.5 py-px text-[10px] font-bold tracking-wider",
-              task.priority === "P1" ? "bg-foreground text-background" : task.priority === "P2" ? "bg-surface-sunken text-foreground" : "text-muted-soft"
-            )}
-          >
-            {task.priority}
-          </span>
-        )}
+        {task.priority === "P1" && <span className="ml-auto text-[11px] font-medium text-accent">Urgent</span>}
       </div>
 
       <p className={cn("mt-2 text-sm leading-snug", done && "text-muted line-through decoration-border-strong")}>{task.task}</p>
@@ -55,7 +45,6 @@ export function TaskCard({ task, projects, index = 0, emphasis = false }: { task
           </span>
         )}
         {task.due && <span>Due {task.due}</span>}
-        {task.parentId && <span>Part of {task.parentId}</span>}
         {projects.map((p) => (
           <Link key={p.id} href={`/projects/${p.id}`} className="rounded-full bg-surface-sunken px-2 py-px text-foreground hover:bg-accent-soft">
             {p.name}

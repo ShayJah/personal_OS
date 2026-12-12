@@ -7,7 +7,6 @@ import { LogoMark } from "@/components/brand/logo-mark";
 import { NAV_GROUPS, isActive } from "./nav-items";
 import { NavIcon } from "./nav-icon";
 
-
 export function SidebarNav({
   userLabel,
   signOutAction,
@@ -19,7 +18,7 @@ export function SidebarNav({
 
   return (
     <aside
-      className="hidden w-60 shrink-0 flex-col border-r border-border bg-surface/60 px-6 pb-6 pt-8 md:flex"
+      className="hidden w-60 shrink-0 flex-col border-r border-border bg-surface/60 px-6 pb-6 pt-8 md:sticky md:top-0 md:flex md:h-dvh"
       style={{ paddingTop: "max(2rem, env(safe-area-inset-top))" }}
     >
       <Link href="/dashboard" className="flex items-center gap-3">
@@ -30,10 +29,12 @@ export function SidebarNav({
         </span>
       </Link>
 
-      <nav aria-label="Primary" className="mt-9 flex flex-1 flex-col gap-5 overflow-y-auto">
+      <nav aria-label="Primary" className="no-scrollbar mt-8 flex flex-1 flex-col gap-4 overflow-y-auto">
         {NAV_GROUPS.map((group) => (
-          <div key={group.label ?? "main"} className="flex flex-col gap-0.5">
-            {group.label && <p className="eyebrow px-3 pb-1">{group.label}</p>}
+          <div key={group.label} role="group" aria-label={group.label} className="flex flex-col gap-0.5">
+            <p className="eyebrow px-3 pb-1" title={group.hint}>
+              {group.label}
+            </p>
             {group.items.map((item) => {
               const active = isActive(pathname, item.href);
               return (
@@ -42,7 +43,7 @@ export function SidebarNav({
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition",
+                    "press group flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
                     active
                       ? "bg-accent-soft font-medium text-foreground"
                       : "text-muted hover:bg-foreground/5 hover:text-foreground"

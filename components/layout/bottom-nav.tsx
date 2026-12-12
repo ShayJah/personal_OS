@@ -31,15 +31,15 @@ export function BottomNav({
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 pb-1.5 pt-2 text-[10px] font-medium uppercase tracking-[0.12em] transition",
+              "press relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 pb-1.5 pt-2 text-[10px] font-medium uppercase tracking-[0.12em] transition-colors",
               active ? "text-foreground" : "text-muted"
             )}
           >
             <span
               aria-hidden="true"
               className={cn(
-                "absolute top-0 h-0.5 w-8 rounded-full bg-accent transition-opacity",
-                active ? "opacity-100" : "opacity-0"
+                "absolute top-0 h-0.5 rounded-full bg-accent transition-all duration-300",
+                active ? "w-8 opacity-100" : "w-0 opacity-0"
               )}
             />
             <NavIcon icon={item.icon} className={cn("size-[22px]", active && "text-accent")} />

@@ -56,19 +56,13 @@ export function AgentCard({ agent, load, now, next, index }: { agent: AgentProfi
   const areas = areasFor(agent.key);
   return (
     <article
-      className="fx-rise ag-lift group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(33,24,16,0.04)]"
+      className="fx-rise group relative flex flex-col rounded-2xl border border-border bg-surface p-5"
       style={{ "--d": 120 + index * 80 } as CSSProperties}
     >
-      {/* Coloured wash in the corner, in the agent's own colour. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full opacity-60 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
-        style={{ background: agent.soft }}
-      />
       <div className="relative flex items-start gap-3">
-        <AgentLogo agent={agent.key} className="size-11 shrink-0 drop-shadow-[0_6px_10px_rgba(33,24,16,0.18)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
+        <AgentLogo agent={agent.key} className="size-11 shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="font-serif text-2xl font-extrabold uppercase leading-none tracking-wide">{agent.name}</p>
+          <p className="font-serif text-2xl leading-none">{agent.name}</p>
           <p className="eyebrow mt-1" style={{ color: agent.color }}>
             {agent.role}
           </p>

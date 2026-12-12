@@ -122,7 +122,7 @@ export function StudyWorkspace({ userId = "local-preview" }: { userId?: string }
     <div className="mx-auto max-w-4xl space-y-6">
       <header className="space-y-1">
         <p className="eyebrow">study workspace</p>
-        <h1 className="font-serif text-3xl font-extrabold">Finals study</h1>
+        <h1 className="font-serif text-4xl sm:text-5xl">Finals study</h1>
         <p className="text-sm text-muted">Pack: <strong>{pack.title || pack.packId}</strong>. Your pack and progress stay in this browser. This page ships no course data.</p>
       </header>
       {notice && <p role="alert" className="rounded-lg border border-border-strong bg-danger-soft px-3 py-2 text-sm">{notice}</p>}

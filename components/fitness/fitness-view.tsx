@@ -1,4 +1,6 @@
 import type { CSSProperties } from "react";
+import { PageHeader } from "@/components/layout/page-header";
+import type { BodyStats } from "@/lib/body";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { computeInsights, type Insights } from "@/lib/fitness-insights";
@@ -51,7 +53,7 @@ function SectionLabel({ children, aside }: { children: React.ReactNode; aside?: 
   );
 }
 
-export function FitnessView({ data, context }: { data: FitnessData; context: FitnessContext }) {
+export function FitnessView({ data, context, body }: { data: FitnessData; context: FitnessContext; body?: BodyStats }) {
   const ins: Insights = computeInsights(data);
   const fr = ringFractions(data, ins);
   const progress = computeProgress(data);
@@ -74,13 +76,27 @@ export function FitnessView({ data, context }: { data: FitnessData; context: Fit
 
   return (
     <div className="mx-auto w-full max-w-6xl pb-16 md:pb-0">
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-8">
-        <div>
-          <p className="eyebrow">Fitness</p>
-          <h1 className="mt-1 font-serif text-4xl sm:text-5xl">{longDay.format(new Date(`${today.date}T00:00:00Z`))}</h1>
-        </div>
-        <SyncPill minutesAgo={data.syncedMinutesAgo} device={data.deviceLabel} sample={data.isSample} />
-      </header>
+      <PageHeader
+        eyebrow={longDay.format(new Date(`${today.date}T00:00:00Z`))}
+        title="Fitness"
+        summary={ins.recovery.state === "unknown" ? "Sleep, recovery, training and weight in one place." : ins.headline}
+        actions={
+          <>
+            {body?.weightKg != null && (
+              <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs">
+                <span className="font-mono font-medium tabular-nums">{body.weightKg.toFixed(1)} kg</span>
+                {body.weekChangeKg != null && (
+                  <span className="text-muted">
+                    {body.weekChangeKg > 0 ? "+" : ""}
+                    {body.weekChangeKg.toFixed(1)} this week
+                  </span>
+                )}
+              </span>
+            )}
+            <SyncPill minutesAgo={data.syncedMinutesAgo} device={data.deviceLabel} sample={data.isSample} />
+          </>
+        }
+      />
 
       {data.isSample && (
         <p className="mb-4 rounded-2xl border border-border-strong bg-surface-sunken/60 px-4 py-3 text-sm text-muted lg:mb-5">

@@ -17,11 +17,11 @@ export type AgentsViewProps = AgentsData;
 
 function Stat({ value, label, tone, delay }: { value: number; label: string; tone?: string; delay: number }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 backdrop-blur-sm">
-      <p className="font-serif text-4xl font-extrabold leading-none tabular-nums" style={{ color: tone ?? "var(--oat-on-night)" }}>
+    <div className="rounded-2xl border border-border bg-background/70 px-4 py-3">
+      <p className="font-serif text-4xl font-extrabold leading-none tabular-nums" style={{ color: tone ?? "var(--foreground)" }}>
         <CountUp value={value} delay={delay} duration={900} />
       </p>
-      <p className="mt-1.5 text-[11px] uppercase tracking-[0.14em] text-[color:var(--oat-on-night)]/55">{label}</p>
+      <p className="mt-1.5 text-[11px] uppercase tracking-[0.14em] text-muted">{label}</p>
     </div>
   );
 }
@@ -59,7 +59,7 @@ function Column({
     <section className="relative flex flex-col rounded-2xl border border-border bg-surface-sunken/45 p-3">
       {live && tasks.length > 0 && <span aria-hidden className="ag-shimmer absolute inset-x-4 top-0 h-px" />}
       <div className="flex items-center gap-2 px-1 pb-3 pt-1">
-        <span className={cn("size-2 rounded-full", dot, live && tasks.length > 0 && "fx-ping")} aria-hidden />
+        <span className={cn("size-2 rounded-full", dot)} aria-hidden />
         <p className="text-sm font-semibold">{title}</p>
         <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-xs tabular-nums text-muted">{tasks.length}</span>
       </div>
@@ -109,11 +109,12 @@ export function AgentsView({ tasks, projects, slipping, jobs, sheetLink, disable
   return (
     <div className="mx-auto w-full max-w-6xl space-y-10">
       {/* Hero: the team at a glance. */}
-      <section className="relative isolate overflow-hidden rounded-[1.75rem] bg-night text-[color:var(--oat-on-night)] shadow-[0_30px_60px_-30px_rgba(29,22,18,0.7)]">
+      <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-border bg-surface">
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-caramel" />
         <div className="grid items-center gap-6 p-6 sm:p-8 lg:grid-cols-[1.05fr_1fr] lg:gap-2 lg:p-10">
           <div className="relative z-10">
-            <p className="fx-rise flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[color:var(--oat-on-night)]/60">
-              <span className={cn("size-1.5 rounded-full", demo ? "bg-[color:var(--violet-bright)]" : "fx-ping bg-[color:var(--success-bright)]")} aria-hidden />
+            <p className="fx-rise flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
+              <span className={cn("size-1.5 rounded-full", demo ? "bg-violet" : "bg-success")} aria-hidden />
               {demo ? "Demo data" : "Agent team · live from the bridge sheet"}
             </p>
             <h1 className="fx-rise mt-4 text-6xl sm:text-7xl" style={{ "--d": 60 } as CSSProperties}>
@@ -122,20 +123,20 @@ export function AgentsView({ tasks, projects, slipping, jobs, sheetLink, disable
             <p className="fx-rise mt-4 text-xl font-medium" style={{ "--d": 120 } as CSSProperties}>
               {headline}
             </p>
-            <p className="fx-rise mt-1 text-sm text-[color:var(--oat-on-night)]/60" style={{ "--d": 160 } as CSSProperties}>
+            <p className="fx-rise mt-1 text-sm text-muted" style={{ "--d": 160 } as CSSProperties}>
               {subline}
             </p>
 
             <div className="fx-rise mt-7 grid grid-cols-2 gap-2.5 sm:grid-cols-4" style={{ "--d": 220 } as CSSProperties}>
-              <Stat value={board.running.length} label="Running" tone="var(--success-bright)" delay={250} />
+              <Stat value={board.running.length} label="Running" tone="var(--success)" delay={250} />
               <Stat value={queued} label="Queued" delay={330} />
-              <Stat value={board.needs_you.length} label="Need you" tone={board.needs_you.length ? "var(--accent-bright)" : undefined} delay={410} />
+              <Stat value={board.needs_you.length} label="Need you" tone={board.needs_you.length ? "var(--accent)" : undefined} delay={410} />
               <Stat value={board.done.length} label="Done lately" delay={490} />
             </div>
 
             <div className="fx-rise mt-6 flex flex-wrap items-center gap-2 text-sm" style={{ "--d": 300 } as CSSProperties}>
-              <HandOffButton projects={projects} disabledReason={disabledReason} onDark />
-              <Link href="/agents/guidelines" className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 transition hover:border-white/50 hover:bg-white/5">
+              <HandOffButton projects={projects} disabledReason={disabledReason} />
+              <Link href="/agents/guidelines" className="inline-flex min-h-11 items-center rounded-full border border-border-strong px-4 transition hover:bg-foreground/5">
                 How they work
               </Link>
               {sheetLink && (
@@ -143,7 +144,7 @@ export function AgentsView({ tasks, projects, slipping, jobs, sheetLink, disable
                   href={sheetLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 transition hover:border-white/50 hover:bg-white/5"
+                  className="inline-flex min-h-11 items-center rounded-full border border-border-strong px-4 transition hover:bg-foreground/5"
                 >
                   Open the sheet
                 </a>
@@ -190,7 +191,7 @@ export function AgentsView({ tasks, projects, slipping, jobs, sheetLink, disable
         {board.needs_you.length > 0 && (
           <div className="relative overflow-hidden rounded-2xl border border-caramel/40 bg-gradient-to-br from-warning-soft/80 to-surface p-4 sm:p-5">
             <div className="flex items-center gap-2">
-              <span className="fx-ping size-2 rounded-full bg-caramel" aria-hidden />
+              <span className="size-2 rounded-full bg-caramel" aria-hidden />
               <p className="text-sm font-semibold">Waiting on you</p>
               <span className="ml-auto text-xs text-muted">{board.needs_you.length}</span>
             </div>

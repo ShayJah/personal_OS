@@ -23,17 +23,18 @@ export function AgentsSnapshot({ tasks, demo, pendingDrafts, spend, spendCap, sh
   const spendShare = spendCap > 0 ? Math.min(1, spend / spendCap) : 0;
 
   return (
-    <div className="relative isolate overflow-hidden rounded-[2rem] bg-night p-5 text-[color:var(--oat-on-night)] sm:p-8">
+    <div className="relative isolate overflow-hidden rounded-[2rem] border border-border bg-surface p-5 sm:p-8">
+      <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-caramel" />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="eyebrow !text-[color:var(--oat-on-night)]/55">Your AI team{demo && " · demo data"}</p>
+          <p className="eyebrow">Your AI team{demo && " · demo data"}</p>
           <h2 className="mt-1 font-serif text-3xl font-extrabold uppercase tracking-wide sm:text-4xl">
             {needsYou.length > 0 ? `${needsYou.length} waiting on you` : "All moving"}
           </h2>
         </div>
         <Link
           href="/agents"
-          className="rounded-full border border-white/15 px-4 py-2 text-sm transition hover:border-caramel/60 hover:bg-white/5"
+          className="rounded-full border border-border-strong px-4 py-2 text-sm transition hover:bg-foreground/5"
         >
           Open My agents →
         </Link>
@@ -47,34 +48,34 @@ export function AgentsSnapshot({ tasks, demo, pendingDrafts, spend, spendCap, sh
           return (
             <li
               key={agent.key}
-              className="fx-rise ag-lift relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-4"
+              className="fx-rise ag-lift relative overflow-hidden rounded-2xl border border-border bg-background/70 p-4"
               style={{ "--d": 120 + i * 90 } as CSSProperties}
             >
               <span
                 aria-hidden="true"
-                className="absolute -right-6 -top-6 size-20 rounded-full opacity-25 blur-2xl"
-                style={{ background: agent.bright }}
+                className="absolute -right-6 -top-6 size-20 rounded-full opacity-15 blur-2xl"
+                style={{ background: agent.color }}
               />
               <div className="flex items-center gap-3">
-                <AgentLogo agent={agent.key} className={cn("size-10 shrink-0", l.running > 0 && "ag-halo")} />
+                <AgentLogo agent={agent.key} className="size-10 shrink-0" />
                 <span className="min-w-0">
                   <span className="block font-semibold leading-tight">{agent.name}</span>
-                  <span className="block text-xs text-[color:var(--oat-on-night)]/55">{agent.role}</span>
+                  <span className="block text-xs text-muted">{agent.role}</span>
                 </span>
               </div>
               <p
                 className={cn(
                   "mt-3 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium",
-                  state === "Needs you" ? "bg-caramel text-night" : state === "Working" ? "bg-white/10" : "bg-white/5 text-[color:var(--oat-on-night)]/55"
+                  state === "Needs you" ? "bg-caramel text-night" : state === "Working" ? "bg-foreground/10" : "bg-foreground/5 text-muted"
                 )}
               >
-                {state === "Working" && <span className="size-1.5 animate-pulse rounded-full" style={{ background: agent.bright }} />}
+                {state === "Working" && <span className="size-1.5 rounded-full" style={{ background: agent.color }} />}
                 {state}
               </p>
-              <p className="mt-2 line-clamp-2 min-h-[2.5rem] text-[13px] leading-snug text-[color:var(--oat-on-night)]/75">
+              <p className="mt-2 line-clamp-2 min-h-[2.5rem] text-[13px] leading-snug text-foreground/75">
                 {now ? now.task : l.open > 0 ? `${l.open} queued` : "Nothing queued"}
               </p>
-              <p className="mt-2 font-mono text-[11px] text-[color:var(--oat-on-night)]/45">
+              <p className="mt-2 font-mono text-[11px] text-muted-soft">
                 {l.running} on · {l.open} next · {l.done} done
               </p>
             </li>
@@ -83,10 +84,10 @@ export function AgentsSnapshot({ tasks, demo, pendingDrafts, spend, spendCap, sh
       </ul>
 
       <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-          <p className="text-xs text-[color:var(--oat-on-night)]/55">Waiting on your yes</p>
+        <div className="rounded-2xl border border-border bg-background/70 p-4">
+          <p className="text-xs text-muted">Waiting on your yes</p>
           {needsYou.length === 0 && pendingDrafts === 0 ? (
-            <p className="mt-2 text-sm text-[color:var(--oat-on-night)]/75">Nothing to approve.</p>
+            <p className="mt-2 text-sm text-foreground/75">Nothing to approve.</p>
           ) : (
             <ul className="mt-2 space-y-1.5 text-sm">
               {needsYou.slice(0, 3).map((t) => (
@@ -107,39 +108,39 @@ export function AgentsSnapshot({ tasks, demo, pendingDrafts, spend, spendCap, sh
           )}
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-          <p className="text-xs text-[color:var(--oat-on-night)]/55">Shipped this week</p>
+        <div className="rounded-2xl border border-border bg-background/70 p-4">
+          <p className="text-xs text-muted">Shipped this week</p>
           {shipped.length === 0 ? (
-            <p className="mt-2 text-sm text-[color:var(--oat-on-night)]/75">The summary lands after tonight&apos;s digest.</p>
+            <p className="mt-2 text-sm text-foreground/75">The summary lands after tonight&apos;s digest.</p>
           ) : (
             <ul className="mt-2 space-y-1.5 text-sm">
               {shipped.slice(0, 3).map((s) => (
                 <li key={s.title} className="line-clamp-1">
                   <span className="font-medium">{s.title}</span>
-                  <span className="text-[color:var(--oat-on-night)]/55"> · {s.line}</span>
+                  <span className="text-muted"> · {s.line}</span>
                 </li>
               ))}
             </ul>
           )}
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+        <div className="rounded-2xl border border-border bg-background/70 p-4">
           <div className="flex items-baseline justify-between">
-            <p className="text-xs text-[color:var(--oat-on-night)]/55">App AI spend, 24h</p>
+            <p className="text-xs text-muted">App AI spend, 24h</p>
             <p className="font-mono text-xs">
-              ${spend.toFixed(2)} <span className="text-[color:var(--oat-on-night)]/45">/ ${spendCap.toFixed(2)}</span>
+              ${spend.toFixed(2)} <span className="text-muted-soft">/ ${spendCap.toFixed(2)}</span>
             </p>
           </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-sunken">
             <div
               className={cn("fx-grow-x h-full rounded-full", spendShare > 0.85 ? "bg-[color:var(--danger)]" : "bg-caramel")}
               style={{ width: `${Math.max(2, spendShare * 100)}%`, "--d": 400 } as CSSProperties}
             />
           </div>
           <ul className="mt-3 flex flex-wrap gap-1.5">
-            {runs.length === 0 && <li className="text-xs text-[color:var(--oat-on-night)]/55">No runs in the last day.</li>}
+            {runs.length === 0 && <li className="text-xs text-muted">No runs in the last day.</li>}
             {runs.slice(0, 4).map((r) => (
-              <li key={r.id} className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px] text-[color:var(--oat-on-night)]/75">
+              <li key={r.id} className="rounded-full bg-foreground/5 px-2 py-0.5 text-[11px] text-foreground/75">
                 {r.agent} · {r.status}
               </li>
             ))}

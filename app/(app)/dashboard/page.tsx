@@ -8,6 +8,11 @@ import { prisma } from "@/lib/db";
 import { toDateOnly } from "@/lib/date";
 import { getFitnessData } from "@/lib/fitness";
 import { getFitnessContext } from "@/lib/training";
+import { getBodyStats } from "@/lib/body";
+import { recentAgentRuns, spendLast24h, DAILY_USD_CAP } from "@/lib/home";
+import { parseDigest, DIGEST_TYPE } from "@/lib/agents/home-digest";
+import { loadQueue } from "@/lib/my-agents/sheet";
+import { demoTasks } from "@/lib/my-agents/demo";
 import { TodayView } from "./today-view";
 
 const DAY_MS = 86_400_000;
@@ -18,8 +23,10 @@ export default async function DashboardPage() {
   const today = await userToday(userId);
   const tomorrow = new Date(today.getTime() + DAY_MS);
 
-  const [priorities, tasks, dueTodayCount, overdueCount, openTaskCount, habits, notifications, events, followUps, fitness, fitnessContext] =
-    await Promise.all([
+  const [
+    priorities, tasks, dueTodayCount, overdueCount, openTaskCount, habits, notifications, events, followUps, fitness, fitnessContext,
+    body, queue, runs, spend, pendingDrafts, digest,
+  ] = await Promise.all([
       getPrioritiesForDate(userId, today),
       prisma.task.findMany({
         where: { userId, completed: false, dueDate: { lt: tomorrow } },
@@ -42,6 +49,12 @@ export default async function DashboardPage() {
       listDueFollowUps(userId, tomorrow),
       getFitnessData(userId),
       getFitnessContext(userId),
+      getBodyStats(userId),
+      loadQueue(userId),
+      recentAgentRuns(userId),
+      spendLast24h(userId),
+      prisma.emailDraft.count({ where: { status: "pending", crmRecord: { business: { userId } } } }),
+      prisma.report.findFirst({ where: { userId, type: DIGEST_TYPE }, orderBy: { periodStart: "desc" } }),
     ]);
 
   return (
@@ -70,6 +83,17 @@ export default async function DashboardPage() {
       fitness={fitness}
       plannedSessions={fitnessContext.planned}
       timezone={fitnessContext.timezone}
+      body={body}
+      agents={{
+        // Same rule as My agents: made-up rows only when the sheet can't be read, and labelled as such.
+        tasks: queue.ok ? queue.tasks : demoTasks(),
+        demo: queue.ok ? null : queue.message,
+        pendingDrafts,
+        spend,
+        spendCap: DAILY_USD_CAP,
+        shipped: digest ? parseDigest(digest.content) : [],
+        runs,
+      }}
     />
   );
 }

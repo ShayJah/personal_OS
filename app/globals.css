@@ -305,3 +305,32 @@ textarea::placeholder {
   .ag-flow { stroke-dasharray: 2 6; }
   .ag-halo { opacity: 0.25; }
 }
+
+/* ---- Navigation + Today ---- */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-fade {
+    animation: nav-fade 0.2s ease-out both;
+  }
+  .sheet-up {
+    animation: nav-sheet-up 0.32s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  }
+}
+
+@keyframes nav-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes nav-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}

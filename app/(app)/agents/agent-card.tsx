@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { areasFor } from "@/lib/my-agents/areas";
+import { cn } from "@/lib/utils";
 import type { CSSProperties } from "react";
 import type { AgentLoad, AgentTask } from "@/lib/my-agents/board";
 import type { AgentProfile } from "@/lib/my-agents/roster";
@@ -50,7 +53,7 @@ function LoadBar({ load, color }: { load: AgentLoad; color: string }) {
 }
 
 export function AgentCard({ agent, load, now, next, index }: { agent: AgentProfile; load: AgentLoad; now?: AgentTask; next?: AgentTask; index: number }) {
-  const extraLanes = agent.lane.length - 3;
+  const areas = areasFor(agent.key);
   return (
     <article
       className="fx-rise ag-lift group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(33,24,16,0.04)]"
@@ -100,18 +103,27 @@ export function AgentCard({ agent, load, now, next, index }: { agent: AgentProfi
         </p>
       </div>
 
-      <ul className="relative mt-4 flex flex-wrap gap-1.5">
-        {agent.lane.slice(0, 3).map((x) => (
-          <li key={x} className="rounded-full border border-border-strong px-2 py-0.5 text-[11px] text-muted">
-            {x}
-          </li>
-        ))}
-        {extraLanes > 0 && (
-          <li className="rounded-full px-2 py-0.5 text-[11px] text-muted-soft" title={agent.lane.slice(3).join(", ")}>
-            +{extraLanes} more
-          </li>
-        )}
-      </ul>
+      <div className="relative mt-4">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-soft">Looks after</p>
+        <ul className="mt-1.5 flex flex-wrap gap-1.5" title={agent.lane.join(", ")}>
+          {areas.map((a) => (
+            <li key={a.href}>
+              <Link
+                href={a.href}
+                title={`${a.does}${a.live ? "" : " (proposed)"}`}
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition hover:text-foreground",
+                  a.live ? "border-transparent text-foreground" : "border-dashed border-border-strong text-muted"
+                )}
+                style={a.live ? { background: agent.soft } : undefined}
+              >
+                {a.live && <span className="size-1.5 rounded-full" style={{ background: agent.color }} />}
+                {a.area}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <p className="relative mt-auto flex items-center gap-1.5 pt-4 text-xs text-muted-soft">
         <svg viewBox="0 0 16 16" className="size-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>

@@ -11,11 +11,14 @@ import { computeInsights } from "@/lib/fitness-insights";
 import { ringFractions } from "@/lib/fitness-plan";
 import { SESSION_STYLE, workoutKind, type FitnessData, type PlannedSession } from "@/lib/fitness-types";
 import type { AgentTask } from "@/lib/my-agents/board";
+import { ownerFor } from "@/lib/my-agents/areas";
+import { agentByKey } from "@/lib/my-agents/roster";
+import { AgentGlyph } from "@/components/agents/agent-glyph";
 import { Priorities } from "./priorities-card";
 import { TodayTasks, type TodayTask } from "./today-tasks";
 import { HabitCheckin, type HabitItem } from "./habit-checkin";
 import { NotificationsCard } from "./notifications-card";
-import { SectionTabs, type SectionTab } from "./section-tabs";
+import { SectionTabs, type SectionTab } from "@/components/layout/section-tabs";
 import { AgentsSnapshot } from "./agents-snapshot";
 
 function headline(dueToday: number, overdue: number) {
@@ -324,10 +327,11 @@ export function TodayView({
                           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent transition group-hover:bg-night group-hover:text-caramel">
                             <NavIcon icon={item.icon} className="size-[18px]" />
                           </span>
-                          <span className="min-w-0">
+                          <span className="min-w-0 flex-1">
                             <span className="block text-sm font-medium leading-tight">{item.label}</span>
                             {hints[item.icon] && <span className="block truncate text-[11px] text-muted">{hints[item.icon]}</span>}
                           </span>
+                          <OwnerDot href={item.href} />
                         </Link>
                       </li>
                     ))}
@@ -382,5 +386,22 @@ function BodyStat({ label, value, sub }: { label: string; value: string; sub: st
       <p className="mt-0.5 truncate font-mono text-lg font-medium tabular-nums sm:text-xl">{value}</p>
       <p className="truncate text-[11px] text-muted-soft">{sub}</p>
     </div>
+  );
+}
+
+/** The agent that looks after an area, as a small glyph. A dashed ring marks a proposed owner. */
+function OwnerDot({ href }: { href: string }) {
+  const owner = ownerFor(href);
+  if (!owner) return null;
+  const agent = agentByKey(owner.agent);
+  return (
+    <span
+      title={`${owner.live ? "Run by" : "Proposed for"} ${agent.name}: ${owner.does}`}
+      className={cn("grid size-6 shrink-0 place-items-center rounded-full border", owner.live ? "border-transparent" : "border-dashed")}
+      style={{ color: agent.color, background: owner.live ? agent.soft : undefined, borderColor: owner.live ? undefined : agent.color }}
+    >
+      <AgentGlyph agent={owner.agent} className="size-3.5" />
+      <span className="sr-only">{owner.live ? "Run by" : "Proposed for"} {agent.name}</span>
+    </span>
   );
 }

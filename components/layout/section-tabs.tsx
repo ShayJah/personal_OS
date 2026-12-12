@@ -10,7 +10,7 @@ export interface SectionTab {
   badge?: number;
 }
 
-/** A sticky row of tabs that jumps between the sections of Today and lights up the one you're reading. */
+/** A sticky row of tabs that jumps between the sections of a page and lights up the one you're reading. */
 export function SectionTabs({ tabs }: { tabs: SectionTab[] }) {
   const [active, setActive] = useState(tabs[0]?.id);
 
@@ -30,7 +30,7 @@ export function SectionTabs({ tabs }: { tabs: SectionTab[] }) {
 
   return (
     <nav
-      aria-label="Sections of today"
+      aria-label="Sections of this page"
       className="sticky top-0 z-30 -mx-4 mb-4 border-b border-border/70 bg-background/85 px-4 backdrop-blur-md md:-mx-10 md:px-10"
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >

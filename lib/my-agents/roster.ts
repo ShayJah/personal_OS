@@ -16,6 +16,12 @@ export interface AgentProfile {
   home: string;
   /** Tailwind classes for the agent's dot. */
   dot: string;
+  /** The same colour as a CSS value, for SVG graphics and accents. */
+  color: string;
+  /** Soft tint of that colour, for chips and avatar backgrounds. */
+  soft: string;
+  /** A lighter version that reads on the dark "night" panels. */
+  bright: string;
 }
 
 export const AGENT_ROSTER: AgentProfile[] = [
@@ -27,6 +33,9 @@ export const AGENT_ROSTER: AgentProfile[] = [
     checks: "About 9:45 AM, 1:45 PM and 8:45 PM, and whenever you ask",
     home: "Claude Duet",
     dot: "bg-accent",
+    color: "var(--accent)",
+    soft: "var(--accent-soft)",
+    bright: "var(--accent-bright)",
   },
   {
     key: "instinct",
@@ -36,6 +45,9 @@ export const AGENT_ROSTER: AgentProfile[] = [
     checks: "Morning, midday and evening routine checks",
     home: "Instinct AI",
     dot: "bg-success",
+    color: "var(--success)",
+    soft: "var(--success-soft)",
+    bright: "var(--success-bright)",
   },
   {
     key: "muse",
@@ -45,6 +57,9 @@ export const AGENT_ROSTER: AgentProfile[] = [
     checks: "Reads the bridge sheet when it runs",
     home: "Muse",
     dot: "bg-violet",
+    color: "var(--violet)",
+    soft: "var(--violet-soft)",
+    bright: "var(--violet-bright)",
   },
   {
     key: "gemini",
@@ -54,6 +69,9 @@ export const AGENT_ROSTER: AgentProfile[] = [
     checks: "When another agent or you hand it a task",
     home: "Gemini",
     dot: "bg-info",
+    color: "var(--info)",
+    soft: "var(--info-soft)",
+    bright: "var(--info-bright)",
   },
 ];
 

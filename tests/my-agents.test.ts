@@ -137,3 +137,15 @@ describe("background jobs", () => {
     expect(describeCron("*/5 * * * *")).toBe("*/5 * * * *");
   });
 });
+
+describe("demoTasks", () => {
+  it("fills every lane of the board with made-up rows", async () => {
+    const { demoTasks } = await import("@/lib/my-agents/demo");
+    const board = groupBoard(demoTasks(new Date("2026-12-12T12:00:00")));
+    expect(board.open.length).toBeGreaterThan(0);
+    expect(board.running.length).toBeGreaterThan(0);
+    expect(board.needs_you.length).toBeGreaterThan(0);
+    expect(board.done.length).toBeGreaterThan(0);
+    expect(board.idea.length).toBeGreaterThan(0);
+  });
+});

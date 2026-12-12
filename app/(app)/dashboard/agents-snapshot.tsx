@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { AgentGlyph } from "@/components/agents/agent-glyph";
+import { AgentLogo } from "@/components/agents/agent-glyph";
 import { AGENT_ROSTER } from "@/lib/my-agents/roster";
 import { loadByAgent, byPriorityThenAge, type AgentTask } from "@/lib/my-agents/board";
 
@@ -56,12 +56,7 @@ export function AgentsSnapshot({ tasks, demo, pendingDrafts, spend, spendCap, sh
                 style={{ background: agent.bright }}
               />
               <div className="flex items-center gap-3">
-                <span
-                  className={cn("grid size-10 shrink-0 place-items-center rounded-xl border", l.running > 0 && "ag-halo")}
-                  style={{ borderColor: agent.bright, color: agent.bright }}
-                >
-                  <AgentGlyph agent={agent.key} className="size-5" />
-                </span>
+                <AgentLogo agent={agent.key} className={cn("size-10 shrink-0", l.running > 0 && "ag-halo")} />
                 <span className="min-w-0">
                   <span className="block font-semibold leading-tight">{agent.name}</span>
                   <span className="block text-xs text-[color:var(--oat-on-night)]/55">{agent.role}</span>

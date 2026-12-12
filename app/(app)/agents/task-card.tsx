@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import type { AgentTask, ProjectRef } from "@/lib/my-agents/board";
 import { agentByKey } from "@/lib/my-agents/roster";
-import { AgentGlyph } from "@/components/agents/agent-glyph";
+import { AgentLogo } from "@/components/agents/agent-glyph";
 import { cn } from "@/lib/utils";
 
 export function TaskCard({ task, projects, index = 0, emphasis = false }: { task: AgentTask; projects: ProjectRef[]; index?: number; emphasis?: boolean }) {
@@ -21,9 +21,7 @@ export function TaskCard({ task, projects, index = 0, emphasis = false }: { task
     >
       <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: emphasis ? "var(--caramel)" : color, opacity: done ? 0.4 : 1 }} />
       <div className="flex items-center gap-2 text-xs text-muted">
-        <span className="grid size-5 place-items-center rounded-md" style={{ background: agent?.soft ?? "var(--surface-sunken)", color }}>
-          <AgentGlyph agent={task.toKey} className="size-3.5" strokeWidth={2} />
-        </span>
+        <AgentLogo agent={task.toKey} className="size-5 shrink-0" />
         <span className="font-semibold text-foreground">{agent?.name ?? (task.to || "Unassigned")}</span>
         <span className="font-mono text-[11px] text-muted-soft">{task.id}</span>
         {task.priority && (

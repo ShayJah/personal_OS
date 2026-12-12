@@ -1,30 +1,19 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { STATUS_META, type ProjectStatus } from "@/lib/project-health";
 import { groupBoard, linkProjects, loadByAgent, type AgentTask, type ProjectRef } from "@/lib/my-agents/board";
-import { AGENT_ROSTER, agentKeyFor, agentByKey } from "@/lib/my-agents/roster";
-import type { BackgroundJob } from "@/lib/my-agents/background";
+import { AGENT_ROSTER } from "@/lib/my-agents/roster";
 import { TeamOrbit } from "@/components/agents/team-orbit";
 import { CountUp } from "@/components/fitness/count-up";
-import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { AgentCard } from "./agent-card";
 import { TaskCard } from "./task-card";
-import { HandOffForm } from "./hand-off-form";
-import { ContextSyncButton } from "./context-sync-button";
+import { HandOffButton } from "./hand-off-form";
+import type { AgentsData } from "./load";
 
-export interface AgentsViewProps {
-  tasks: AgentTask[];
-  projects: ProjectRef[];
-  slipping: { id: string; name: string; status: ProjectStatus }[];
-  runs: { id: string; agent: string; status: string }[];
-  jobs: BackgroundJob[];
-  sheetLink: string | null;
-  /** Why rows can't be added, or null when the hand-off form works. */
-  disabledReason: string | null;
-  /** Set when the page shows made-up rows instead of the sheet. */
-  demo: { reason: string } | null;
-}
+/** How many cards a column shows before the rest fold away, so the board stays short. */
+const SHOWN = 3;
+
+export type AgentsViewProps = AgentsData;
 
 function Stat({ value, label, tone, delay }: { value: number; label: string; tone?: string; delay: number }) {
   return (
@@ -64,6 +53,8 @@ function Column({
   dot: string;
   live?: boolean;
 }) {
+  const shown = tasks.slice(0, SHOWN);
+  const rest = tasks.slice(SHOWN);
   return (
     <section className="relative flex flex-col rounded-2xl border border-border bg-surface-sunken/45 p-3">
       {live && tasks.length > 0 && <span aria-hidden className="ag-shimmer absolute inset-x-4 top-0 h-px" />}
@@ -73,25 +64,34 @@ function Column({
         <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-xs tabular-nums text-muted">{tasks.length}</span>
       </div>
       {tasks.length === 0 ? (
-        <p className="grid flex-1 place-items-center rounded-xl border border-dashed border-border-strong px-3 py-8 text-center text-sm text-muted">{hint}</p>
+        <p className="grid flex-1 place-items-center rounded-xl border border-dashed border-border-strong px-3 py-6 text-center text-sm text-muted">{hint}</p>
       ) : (
-        <ul className="space-y-2">
-          {tasks.map((t, i) => (
-            <TaskCard key={`${t.id}-${t.created}`} task={t} projects={projectsFor(t)} index={i} />
-          ))}
-        </ul>
+        <>
+          <ul className="space-y-2">
+            {shown.map((t, i) => (
+              <TaskCard key={`${t.id}-${t.created}`} task={t} projects={projectsFor(t)} index={i} />
+            ))}
+          </ul>
+          {rest.length > 0 && (
+            <details className="group mt-2">
+              <summary className="cursor-pointer list-none rounded-lg px-2 py-1.5 text-center text-xs font-medium text-muted transition hover:bg-surface hover:text-foreground [&::-webkit-details-marker]:hidden">
+                <span className="group-open:hidden">Show {rest.length} more</span>
+                <span className="hidden group-open:inline">Show fewer</span>
+              </summary>
+              <ul className="mt-2 space-y-2">
+                {rest.map((t, i) => (
+                  <TaskCard key={`${t.id}-${t.created}`} task={t} projects={projectsFor(t)} index={i} />
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
       )}
     </section>
   );
 }
 
-/** Who a scheduled job belongs to, for its dot on the timeline. */
-function jobColor(who: string) {
-  const key = agentKeyFor(who);
-  return key ? agentByKey(key).color : "var(--foreground)";
-}
-
-export function AgentsView({ tasks, projects, slipping, runs, jobs, sheetLink, disabledReason, demo }: AgentsViewProps) {
+export function AgentsView({ tasks, projects, slipping, jobs, sheetLink, disabledReason, demo }: AgentsViewProps) {
   const board = groupBoard(tasks);
   const load = loadByAgent(tasks);
   const projectsFor = (t: AgentTask) => linkProjects(t, projects);
@@ -133,18 +133,19 @@ export function AgentsView({ tasks, projects, slipping, runs, jobs, sheetLink, d
               <Stat value={board.done.length} label="Done lately" delay={490} />
             </div>
 
-            <div className="fx-rise mt-6 flex flex-wrap gap-2 text-sm" style={{ "--d": 300 } as CSSProperties}>
-              <Link href="/agents/guidelines" className="rounded-full bg-[color:var(--oat-on-night)] px-4 py-2 font-medium text-night transition hover:bg-white">
-                Operating guidelines
+            <div className="fx-rise mt-6 flex flex-wrap items-center gap-2 text-sm" style={{ "--d": 300 } as CSSProperties}>
+              <HandOffButton projects={projects} disabledReason={disabledReason} onDark />
+              <Link href="/agents/guidelines" className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 transition hover:border-white/50 hover:bg-white/5">
+                How they work
               </Link>
               {sheetLink && (
                 <a
                   href={sheetLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-full border border-white/20 px-4 py-2 transition hover:border-white/50 hover:bg-white/5"
+                  className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 transition hover:border-white/50 hover:bg-white/5"
                 >
-                  Open the bridge sheet
+                  Open the sheet
                 </a>
               )}
             </div>
@@ -184,20 +185,7 @@ export function AgentsView({ tasks, projects, slipping, runs, jobs, sheetLink, d
 
       {/* The flow of work. */}
       <section className="space-y-4">
-        <SectionHead
-          title="The flow"
-          hint="Every row on the bridge sheet, from queued to done."
-          right={
-            <div className="flex flex-wrap gap-3 text-xs text-muted">
-              {AGENT_ROSTER.map((a) => (
-                <span key={a.key} className="inline-flex items-center gap-1.5">
-                  <span className="size-2 rounded-full" style={{ background: a.color }} aria-hidden />
-                  {a.name}
-                </span>
-              ))}
-            </div>
-          }
-        />
+        <SectionHead title="The work" hint="Each card is one task. It moves left to right as an agent picks it up and finishes it." />
 
         {board.needs_you.length > 0 && (
           <div className="relative overflow-hidden rounded-2xl border border-caramel/40 bg-gradient-to-br from-warning-soft/80 to-surface p-4 sm:p-5">
@@ -221,84 +209,47 @@ export function AgentsView({ tasks, projects, slipping, runs, jobs, sheetLink, d
         </div>
       </section>
 
-      {/* Hand off, and what's around the edges. */}
-      <section className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
-        <HandOffForm projects={projects} disabledReason={disabledReason} />
-
-        <div className="space-y-5">
-          <Card>
-            <p className="eyebrow">Could be picked up</p>
-            {board.idea.length === 0 && slipping.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">Nothing slipping, and no ideas parked. Add a row with Type &quot;Idea&quot; to park one.</p>
-            ) : (
-              <ul className="mt-3 divide-y divide-border">
-                {board.idea.map((t) => (
-                  <li key={t.id} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
-                    <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent" aria-hidden>
-                      <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
-                        <path d="M8 1.5a4.5 4.5 0 0 0-2.5 8.2V11h5V9.7A4.5 4.5 0 0 0 8 1.5ZM6 13.5h4" strokeLinecap="round" />
-                      </svg>
-                    </span>
-                    <span className="text-sm">
-                      {t.task}
-                      <span className="block text-xs text-muted">Idea, nobody has started it</span>
-                    </span>
-                  </li>
-                ))}
-                {slipping.map((p) => (
-                  <li key={p.id} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
-                    <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", STATUS_META[p.status].dot)} aria-hidden />
-                    <span className="text-sm">
-                      <Link href={`/projects/${p.id}`} className="font-medium underline underline-offset-2">
-                        {p.name}
-                      </Link>
-                      <span className={cn("ml-2 text-xs", STATUS_META[p.status].text)}>{STATUS_META[p.status].label}</span>
-                      <span className="block text-xs text-muted">No agent is on it yet.</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-
-          <Card>
-            <p className="eyebrow">Rhythm</p>
-            <p className="mt-1 text-sm text-muted">What runs without anyone asking.</p>
-            <ol className="relative mt-4 space-y-3 before:absolute before:inset-y-1 before:left-[5px] before:w-px before:bg-border-strong">
-              {jobs.map((j, i) => (
-                <li key={j.name} className="fx-rise relative pl-6" style={{ "--d": 100 + i * 50 } as CSSProperties}>
-                  <span className="absolute left-0 top-1 size-[11px] rounded-full border-2 border-surface" style={{ background: jobColor(j.who) }} aria-hidden />
-                  <p className="text-sm leading-snug">{j.name}</p>
-                  <p className="text-xs text-muted">{j.when}</p>
-                </li>
-              ))}
-            </ol>
-            <p className="eyebrow mt-6">App agents, last 24 hours</p>
-            {runs.length === 0 ? (
-              <p className="mt-2 text-sm text-muted">No runs in the last 24 hours.</p>
-            ) : (
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {runs.map((r) => (
-                  <li key={r.id} className="rounded-full bg-surface-sunken px-2.5 py-1 text-xs">
-                    {r.agent} <span className="text-muted">· {r.status}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-
-          <Card>
-            <p className="eyebrow">Project briefs</p>
-            <p className="mt-1 text-sm text-muted">
-              Writes one short row per project (brief, due date, status, next step) to the sheet&apos;s Context tab. Agents read that row instead
-              of a whole history, which keeps each task small and cheap.
-            </p>
-            <div className="mt-3">
-              <ContextSyncButton disabled={Boolean(disabledReason)} />
-            </div>
-          </Card>
-        </div>
+      {/* What used to crowd this page now has its own. */}
+      <section className="grid gap-3 sm:grid-cols-2">
+        <MoreLink
+          href={demo ? "/agents/more?demo=1#up-for-grabs" : "/agents/more#up-for-grabs"}
+          title="Up for grabs"
+          count={board.idea.length + slipping.length}
+          text={
+            board.idea.length + slipping.length === 0
+              ? "No parked ideas or slipping projects."
+              : `${board.idea.length} ${board.idea.length === 1 ? "idea" : "ideas"} and ${slipping.length} slipping ${slipping.length === 1 ? "project" : "projects"} no agent is on yet.`
+          }
+          tone="var(--accent)"
+        />
+        <MoreLink
+          href={demo ? "/agents/more?demo=1#schedule" : "/agents/more#schedule"}
+          title="On a schedule"
+          count={jobs.length}
+          text="Check-ins and syncs that run by themselves, like repeating calendar events."
+          tone="var(--success)"
+        />
       </section>
     </div>
+  );
+}
+
+function MoreLink({ href, title, count, text, tone }: { href: string; title: string; count: number; text: string; tone: string }) {
+  return (
+    <Link
+      href={href}
+      className="ag-lift group flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 transition hover:border-border-strong"
+    >
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl font-serif text-xl font-extrabold tabular-nums text-white" style={{ background: tone }}>
+        {count}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{title}</span>
+        <span className="block text-sm text-muted">{text}</span>
+      </span>
+      <svg viewBox="0 0 16 16" className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+        <path d="M6 3.5 10.5 8 6 12.5" />
+      </svg>
+    </Link>
   );
 }

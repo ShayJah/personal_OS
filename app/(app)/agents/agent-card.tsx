@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import type { CSSProperties } from "react";
 import type { AgentLoad, AgentTask } from "@/lib/my-agents/board";
 import type { AgentProfile } from "@/lib/my-agents/roster";
-import { AgentGlyph } from "@/components/agents/agent-glyph";
+import { AgentLogo } from "@/components/agents/agent-glyph";
 
 function Status({ load }: { load: AgentLoad }) {
   if (load.needsYou > 0)
@@ -66,9 +66,7 @@ export function AgentCard({ agent, load, now, next, index }: { agent: AgentProfi
         style={{ background: agent.soft }}
       />
       <div className="relative flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl" style={{ background: agent.soft, color: agent.color }}>
-          <AgentGlyph agent={agent.key} className="size-6" />
-        </span>
+        <AgentLogo agent={agent.key} className="size-11 shrink-0 drop-shadow-[0_6px_10px_rgba(33,24,16,0.18)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
         <div className="min-w-0 flex-1">
           <p className="font-serif text-2xl font-extrabold uppercase leading-none tracking-wide">{agent.name}</p>
           <p className="eyebrow mt-1" style={{ color: agent.color }}>

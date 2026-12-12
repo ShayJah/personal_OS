@@ -13,7 +13,7 @@ import { SESSION_STYLE, workoutKind, type FitnessData, type PlannedSession } fro
 import type { AgentTask } from "@/lib/my-agents/board";
 import { ownerFor } from "@/lib/my-agents/areas";
 import { agentByKey } from "@/lib/my-agents/roster";
-import { AgentGlyph } from "@/components/agents/agent-glyph";
+import { AgentLogo } from "@/components/agents/agent-glyph";
 import { Priorities } from "./priorities-card";
 import { TodayTasks, type TodayTask } from "./today-tasks";
 import { HabitCheckin, type HabitItem } from "./habit-checkin";
@@ -389,7 +389,7 @@ function BodyStat({ label, value, sub }: { label: string; value: string; sub: st
   );
 }
 
-/** The agent that looks after an area, as a small glyph. A dashed ring marks a proposed owner. */
+/** The agent that looks after an area, as its small logo. A faded logo marks a proposed owner. */
 function OwnerDot({ href }: { href: string }) {
   const owner = ownerFor(href);
   if (!owner) return null;
@@ -397,10 +397,9 @@ function OwnerDot({ href }: { href: string }) {
   return (
     <span
       title={`${owner.live ? "Run by" : "Proposed for"} ${agent.name}: ${owner.does}`}
-      className={cn("grid size-6 shrink-0 place-items-center rounded-full border", owner.live ? "border-transparent" : "border-dashed")}
-      style={{ color: agent.color, background: owner.live ? agent.soft : undefined, borderColor: owner.live ? undefined : agent.color }}
+      className={cn("relative size-6 shrink-0", !owner.live && "opacity-55")}
     >
-      <AgentGlyph agent={owner.agent} className="size-3.5" />
+      <AgentLogo agent={owner.agent} shape="circle" className="size-6" />
       <span className="sr-only">{owner.live ? "Run by" : "Proposed for"} {agent.name}</span>
     </span>
   );

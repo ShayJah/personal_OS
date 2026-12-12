@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { agentByKey } from "@/lib/my-agents/roster";
 import { ownerFor } from "@/lib/my-agents/areas";
-import { AgentGlyph } from "./agent-glyph";
+import { AgentLogo } from "./agent-glyph";
 
 /** "Run by Instinct" chip for the top of an area's page. Proposed owners say so. */
 export function AreaOwnerBadge({ href, className, onDark = false }: { href: string; className?: string; onDark?: boolean }) {
@@ -19,12 +19,7 @@ export function AreaOwnerBadge({ href, className, onDark = false }: { href: stri
         className
       )}
     >
-      <span
-        className="grid size-6 place-items-center rounded-full"
-        style={{ background: onDark ? "rgba(255,255,255,0.06)" : agent.soft, color: onDark ? agent.bright : agent.color }}
-      >
-        <AgentGlyph agent={owner.agent} className="size-3.5" />
-      </span>
+      <AgentLogo agent={owner.agent} shape="circle" className="size-6 shrink-0" />
       <span>
         {owner.live ? "Run by" : "Proposed for"} <span className="font-semibold">{agent.name}</span>
       </span>

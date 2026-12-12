@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { AgentLoad } from "@/lib/my-agents/board";
 import type { AgentProfile } from "@/lib/my-agents/roster";
-import { AgentGlyphPaths } from "./agent-glyph";
+import { AgentLogoParts } from "./agent-glyph";
 
 const C = 200;
 const RING = 138;
@@ -111,9 +111,8 @@ export function TeamOrbit({ agents, className }: { agents: OrbitAgent[]; classNa
                 style={{ "--d": 500 + i * 140 } as CSSProperties}
               />
             )}
-            <circle cx={x} cy={y} r={27} fill="#2b211b" stroke={color} strokeWidth="1.5" />
-            <svg x={x - 13} y={y - 13} width={26} height={26} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.6} color={color}>
-              <AgentGlyphPaths agent={a.profile.key} />
+            <svg x={x - 25} y={y - 25} width={50} height={50} viewBox="0 0 24 24">
+              <AgentLogoParts agent={a.profile.key} shape="circle" />
             </svg>
             <text x={x} y={above ? y - 56 : y + 58} textAnchor="middle" className="ag-orbit-name" fill="var(--oat-on-night)">
               {a.profile.name}

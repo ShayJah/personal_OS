@@ -33,17 +33,18 @@ export function MediaView({ ideas, posts, now, timezone }: { ideas: ContentIdea[
 
   return (
     <div className="mx-auto w-full max-w-6xl pb-20 md:pb-0">
-      <section className="relative isolate overflow-hidden rounded-[2rem] bg-night px-5 py-6 text-[color:var(--oat-on-night)] sm:px-9 sm:py-9">
+      <section className="relative isolate overflow-hidden rounded-[2rem] border border-border bg-surface px-5 py-6 sm:px-9 sm:py-9">
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-caramel" />
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <p className="eyebrow !text-[color:var(--oat-on-night)]/55">Media · demo content</p>
-          <AreaOwnerBadge href="/media" onDark />
+          <p className="eyebrow">Media · demo content</p>
+          <AreaOwnerBadge href="/media" />
         </div>
         <h1 className="mt-2 font-serif text-5xl font-extrabold uppercase leading-[0.95] tracking-wide sm:text-6xl">Media</h1>
         <p className="mt-3 max-w-xl text-lg leading-snug">Ideas, one caption for every platform, and the week&apos;s posts in one place.</p>
         <dl className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {stats.map((s, i) => (
-            <div key={s.label} className="fx-rise rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3" style={{ "--d": 120 + i * 70 } as CSSProperties}>
-              <dt className="text-[11px] text-[color:var(--oat-on-night)]/55">{s.label}</dt>
+            <div key={s.label} className="fx-rise rounded-2xl border border-border bg-background/70 px-4 py-3" style={{ "--d": 120 + i * 70 } as CSSProperties}>
+              <dt className="text-[11px] text-muted">{s.label}</dt>
               <dd className="mt-0.5 font-mono text-3xl font-medium tabular-nums">
                 <CountUp value={s.value} delay={200 + i * 80} />
               </dd>
@@ -195,14 +196,14 @@ function MediaOrbit() {
   return (
     <svg viewBox="0 0 200 200" aria-hidden="true" className="pointer-events-none absolute -right-10 -top-6 hidden size-64 opacity-70 md:block">
       <g className="ag-spin" style={{ "--ag-spin": "60s" } as CSSProperties}>
-        <circle cx="100" cy="100" r="74" fill="none" stroke="rgba(235,227,211,0.12)" strokeDasharray="2 6" />
+        <circle cx="100" cy="100" r="74" fill="none" stroke="var(--foreground)" strokeOpacity="0.14" strokeDasharray="2 6" />
         {PLATFORMS.map((p, i) => {
           const a = (i / PLATFORMS.length) * Math.PI * 2;
-          return <circle key={p.key} cx={100 + Math.cos(a) * 74} cy={100 + Math.sin(a) * 74} r="5" fill={p.key === "x" || p.key === "tiktok" ? "var(--oat-on-night)" : p.color} opacity="0.85" />;
+          return <circle key={p.key} cx={100 + Math.cos(a) * 74} cy={100 + Math.sin(a) * 74} r="5" fill={p.key === "x" || p.key === "tiktok" ? "var(--foreground)" : p.color} opacity="0.85" />;
         })}
       </g>
-      <circle cx="100" cy="100" r="30" fill="none" stroke="var(--violet-bright)" strokeOpacity="0.5" className="ag-halo" />
-      <path d="M90 88v24l20-12Z" fill="var(--violet-bright)" opacity="0.8" />
+      <circle cx="100" cy="100" r="30" fill="none" stroke="var(--violet)" strokeOpacity="0.4" />
+      <path d="M90 88v24l20-12Z" fill="var(--violet)" opacity="0.8" />
     </svg>
   );
 }

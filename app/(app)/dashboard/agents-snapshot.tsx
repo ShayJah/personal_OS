@@ -23,7 +23,7 @@ export function AgentsSnapshot({ tasks, demo, pendingDrafts, spend, spendCap, sh
   const spendShare = spendCap > 0 ? Math.min(1, spend / spendCap) : 0;
 
   return (
-    <div className="relative isolate overflow-hidden rounded-[2rem] bg-night p-5 text-[color:var(--oat-on-night)] ag-hero sm:p-8">
+    <div className="relative isolate overflow-hidden rounded-[2rem] bg-night p-5 text-[color:var(--oat-on-night)] sm:p-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="eyebrow !text-[color:var(--oat-on-night)]/55">Your AI team{demo && " · demo data"}</p>

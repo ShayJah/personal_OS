@@ -11,9 +11,6 @@ import { computeInsights } from "@/lib/fitness-insights";
 import { ringFractions } from "@/lib/fitness-plan";
 import { SESSION_STYLE, workoutKind, type FitnessData, type PlannedSession } from "@/lib/fitness-types";
 import type { AgentTask } from "@/lib/my-agents/board";
-import { ownerFor } from "@/lib/my-agents/areas";
-import { agentByKey } from "@/lib/my-agents/roster";
-import { AgentLogo } from "@/components/agents/agent-glyph";
 import { Priorities } from "./priorities-card";
 import { TodayTasks, type TodayTask } from "./today-tasks";
 import { HabitCheckin, type HabitItem } from "./habit-checkin";
@@ -111,10 +108,10 @@ export function TodayView({
   const nextIndex = sorted.findIndex((e) => e.startAt.getTime() >= now.getTime());
 
   const rings = [
-    { key: "focus", label: "Top 3", fraction: prioritiesSet / 3, color: "var(--accent-bright)", value: `${prioritiesSet}/3` },
-    { key: "habits", label: "Habits", fraction: habits.length ? habitsDone / habits.length : 0, color: "var(--success-bright)", value: `${habitsDone}/${habits.length}` },
-    { key: "steps", label: "Steps", fraction: fr.steps, color: "var(--info-bright)", value: `${Math.round(fr.steps * 100)}%` },
-    { key: "sleep", label: "Sleep", fraction: fr.sleep, color: "var(--violet-bright)", value: `${Math.round(fr.sleep * 100)}%` },
+    { key: "focus", label: "Top 3", fraction: prioritiesSet / 3, color: "var(--accent)", value: `${prioritiesSet}/3` },
+    { key: "habits", label: "Habits", fraction: habits.length ? habitsDone / habits.length : 0, color: "var(--success)", value: `${habitsDone}/${habits.length}` },
+    { key: "steps", label: "Steps", fraction: fr.steps, color: "var(--info)", value: `${Math.round(fr.steps * 100)}%` },
+    { key: "sleep", label: "Sleep", fraction: fr.sleep, color: "var(--violet)", value: `${Math.round(fr.sleep * 100)}%` },
   ];
   const dayScore = Math.round((rings.reduce((sum, r) => sum + Math.min(1, r.fraction), 0) / rings.length) * 100);
 
@@ -131,7 +128,7 @@ export function TodayView({
     { id: "habits", label: "Habits", badge: habits.length - habitsDone || undefined },
     { id: "body", label: "Body" },
     { id: "agents", label: "Agents", badge: needsYou || undefined },
-    { id: "everything", label: "Everything", badge: followUps.total || undefined },
+    { id: "everything", label: "Apps", badge: followUps.total || undefined },
   ];
 
   const recoveryWord = { primed: "Primed", steady: "Steady", strained: "Go easy", unknown: "Learning" }[ins.recovery.state];
@@ -145,11 +142,12 @@ export function TodayView({
 
   return (
     <div className="mx-auto w-full max-w-6xl pb-20 md:pb-0">
-      {/* Hero: the whole day in one dark panel */}
-      <section className="ag-hero relative isolate overflow-hidden rounded-[2rem] bg-night px-5 py-6 text-[color:var(--oat-on-night)] sm:px-9 sm:py-9">
+      {/* Hero: the whole day in one light panel, in the oat, chocolate and caramel of the brand */}
+      <section className="relative isolate overflow-hidden rounded-[2rem] border border-border bg-surface px-5 py-6 sm:px-9 sm:py-9">
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-caramel" />
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-12">
           <div className="min-w-0">
-            <p className="eyebrow fx-rise !text-[color:var(--oat-on-night)]/55" style={{ "--d": 0 } as CSSProperties}>
+            <p className="eyebrow fx-rise" style={{ "--d": 0 } as CSSProperties}>
               Today · {dateLine}
             </p>
             <h1
@@ -157,12 +155,12 @@ export function TodayView({
               style={{ "--d": 80 } as CSSProperties}
             >
               {greeting(hour)}
-              {firstName ? <span className="text-caramel">, {firstName}</span> : null}
+              {firstName ? <span className="text-accent">, {firstName}</span> : null}
             </h1>
             <p className="fx-rise mt-4 max-w-xl text-lg leading-snug sm:text-xl" style={{ "--d": 160 } as CSSProperties}>
               {headline(dueTodayCount, overdueCount)}
             </p>
-            <p className="fx-rise mt-1.5 max-w-xl text-sm text-[color:var(--oat-on-night)]/60" style={{ "--d": 220 } as CSSProperties}>
+            <p className="fx-rise mt-1.5 max-w-xl text-sm text-muted" style={{ "--d": 220 } as CSSProperties}>
               {plural(dueTodayCount, "task")} due
               {overdueCount > 0 && `, ${overdueCount} overdue`}, {plural(events.length, "event")} on the calendar
               {needsYou > 0 && `, and ${needsYou} ${needsYou === 1 ? "thing" : "things"} waiting on your yes`}.
@@ -173,14 +171,14 @@ export function TodayView({
                 <a
                   key={stat.label}
                   href={stat.href}
-                  className="fx-rise ag-lift rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 transition hover:border-caramel/50"
+                  className="fx-rise ag-lift rounded-2xl border border-border bg-background/70 px-4 py-3 transition hover:border-caramel/60"
                   style={{ "--d": 280 + i * 70 } as CSSProperties}
                 >
-                  <dt className="text-[11px] text-[color:var(--oat-on-night)]/55">{stat.label}</dt>
-                  <dd className={cn("mt-0.5 font-mono text-3xl font-medium tabular-nums", stat.alert && "text-caramel")}>
+                  <dt className="text-[11px] text-muted">{stat.label}</dt>
+                  <dd className={cn("mt-0.5 font-mono text-3xl font-medium tabular-nums", stat.alert && "text-accent")}>
                     <CountUp value={stat.value} delay={300 + i * 80} />
                   </dd>
-                  <p className="truncate text-[11px] text-[color:var(--oat-on-night)]/45">{stat.sub}</p>
+                  <p className="truncate text-[11px] text-muted-soft">{stat.sub}</p>
                 </a>
               ))}
             </dl>
@@ -192,9 +190,9 @@ export function TodayView({
           >
             <p className="font-mono text-4xl font-medium tabular-nums leading-none">
               <CountUp value={dayScore} delay={500} />
-              <span className="text-xl text-[color:var(--oat-on-night)]/50">%</span>
+              <span className="text-xl text-muted">%</span>
             </p>
-            <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--oat-on-night)]/55">of today</p>
+            <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">of today</p>
           </DayDial>
         </div>
       </section>
@@ -209,10 +207,8 @@ export function TodayView({
         </div>
       )}
 
-      {/* Two columns on wide screens; one column in reading order on a phone */}
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-5">
-        <div className="contents lg:block lg:space-y-5">
-          <section id="focus" className="order-1 scroll-mt-20">
+      {/* One view per tab: the tabs above swap between these instead of scrolling. */}
+          <section id="focus" data-tab-panel data-active className="scroll-mt-20">
             <Card className="rounded-3xl p-5 sm:p-7">
               <div className="flex items-baseline justify-between">
                 <p className="eyebrow">Focus</p>
@@ -227,22 +223,7 @@ export function TodayView({
             </Card>
           </section>
 
-          <section id="body" className="order-4 scroll-mt-20 space-y-3">
-            <FitnessCard data={fitness} planned={plannedSessions} timezone={timezone} />
-            <div className="grid grid-cols-3 gap-2.5">
-              <BodyStat label="Weight" value={body.weightKg != null ? `${body.weightKg.toFixed(1)} kg` : "–"} sub={body.lastDate ? `weighed ${body.lastDate}` : "no weigh-ins yet"} />
-              <BodyStat
-                label="This week"
-                value={body.weekChangeKg != null ? `${body.weekChangeKg > 0 ? "+" : ""}${body.weekChangeKg.toFixed(1)} kg` : "–"}
-                sub="weight change"
-              />
-              <BodyStat label="Steps today" value={today?.steps != null ? today.steps.toLocaleString("en-US") : "–"} sub={`goal ${fitness.goals.steps.toLocaleString("en-US")}`} />
-            </div>
-          </section>
-        </div>
-
-        <aside className="contents lg:block lg:space-y-5">
-          <section id="schedule" className="order-2 scroll-mt-20">
+          <section id="schedule" data-tab-panel className="scroll-mt-20">
             <Card className="rounded-3xl">
               <div className="flex items-baseline justify-between">
                 <p className="eyebrow">Schedule</p>
@@ -268,7 +249,6 @@ export function TodayView({
                             next ? "bg-caramel" : kind ? SESSION_STYLE[kind].dot : past ? "bg-muted-soft" : "bg-accent"
                           )}
                         >
-                          {next && <span className="fx-ping absolute inset-0 rounded-full bg-caramel" />}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[15px]">{event.title}</span>
@@ -285,7 +265,7 @@ export function TodayView({
             </Card>
           </section>
 
-          <section id="habits" className="order-3 scroll-mt-20">
+          <section id="habits" data-tab-panel className="scroll-mt-20">
             <Card className="rounded-3xl">
               <div className="flex items-baseline justify-between">
                 <p className="eyebrow">Habits</p>
@@ -302,17 +282,28 @@ export function TodayView({
               <HabitCheckin habits={habits} />
             </Card>
           </section>
-        </aside>
-      </div>
+          <section id="body" data-tab-panel className="scroll-mt-20 space-y-3">
+            <FitnessCard data={fitness} planned={plannedSessions} timezone={timezone} />
+            <div className="grid grid-cols-3 gap-2.5">
+              <BodyStat label="Weight" value={body.weightKg != null ? `${body.weightKg.toFixed(1)} kg` : "–"} sub={body.lastDate ? `weighed ${body.lastDate}` : "no weigh-ins yet"} />
+              <BodyStat
+                label="This week"
+                value={body.weekChangeKg != null ? `${body.weekChangeKg > 0 ? "+" : ""}${body.weekChangeKg.toFixed(1)} kg` : "–"}
+                sub="weight change"
+              />
+              <BodyStat label="Steps today" value={today?.steps != null ? today.steps.toLocaleString("en-US") : "–"} sub={`goal ${fitness.goals.steps.toLocaleString("en-US")}`} />
+            </div>
+          </section>
 
-      <section id="agents" className="mt-5 scroll-mt-20">
+      <section id="agents" data-tab-panel className="scroll-mt-20">
         <AgentsSnapshot {...agents} />
       </section>
 
-      <section id="everything" className="mt-5 scroll-mt-20">
+      <section id="everything" data-tab-panel className="scroll-mt-20">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-5">
           <Card className="rounded-3xl">
-            <p className="eyebrow">Everything else</p>
+            <p className="eyebrow">Every app</p>
+            <p className="mt-1 text-sm text-muted">Every app in your OS. Tap one to open it.</p>
             <div className="mt-4 space-y-5">
               {NAV_GROUPS.filter((g) => g.label).map((group) => (
                 <div key={group.label}>
@@ -331,7 +322,6 @@ export function TodayView({
                             <span className="block text-sm font-medium leading-tight">{item.label}</span>
                             {hints[item.icon] && <span className="block truncate text-[11px] text-muted">{hints[item.icon]}</span>}
                           </span>
-                          <OwnerDot href={item.href} />
                         </Link>
                       </li>
                     ))}
@@ -386,21 +376,5 @@ function BodyStat({ label, value, sub }: { label: string; value: string; sub: st
       <p className="mt-0.5 truncate font-mono text-lg font-medium tabular-nums sm:text-xl">{value}</p>
       <p className="truncate text-[11px] text-muted-soft">{sub}</p>
     </div>
-  );
-}
-
-/** The agent that looks after an area, as its small logo. A faded logo marks a proposed owner. */
-function OwnerDot({ href }: { href: string }) {
-  const owner = ownerFor(href);
-  if (!owner) return null;
-  const agent = agentByKey(owner.agent);
-  return (
-    <span
-      title={`${owner.live ? "Run by" : "Proposed for"} ${agent.name}: ${owner.does}`}
-      className={cn("relative size-6 shrink-0", !owner.live && "opacity-55")}
-    >
-      <AgentLogo agent={owner.agent} shape="circle" className="size-6" />
-      <span className="sr-only">{owner.live ? "Run by" : "Proposed for"} {agent.name}</span>
-    </span>
   );
 }

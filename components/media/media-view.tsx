@@ -33,7 +33,7 @@ export function MediaView({ ideas, posts, now, timezone }: { ideas: ContentIdea[
 
   return (
     <div className="mx-auto w-full max-w-6xl pb-20 md:pb-0">
-      <section className="ag-hero relative isolate overflow-hidden rounded-[2rem] bg-night px-5 py-6 text-[color:var(--oat-on-night)] sm:px-9 sm:py-9">
+      <section className="relative isolate overflow-hidden rounded-[2rem] bg-night px-5 py-6 text-[color:var(--oat-on-night)] sm:px-9 sm:py-9">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <p className="eyebrow !text-[color:var(--oat-on-night)]/55">Media · demo content</p>
           <AreaOwnerBadge href="/media" onDark />
@@ -68,7 +68,7 @@ export function MediaView({ ideas, posts, now, timezone }: { ideas: ContentIdea[
         These are made-up examples. Nothing here posts anywhere or connects to an account yet.
       </p>
 
-      <section id="ideas" className="scroll-mt-20">
+      <section id="ideas" data-tab-panel data-active className="scroll-mt-20">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {STAGES.map((stage) => {
             const items = ideas.filter((i) => i.stage === stage.key);
@@ -119,7 +119,7 @@ export function MediaView({ ideas, posts, now, timezone }: { ideas: ContentIdea[
         </div>
       </section>
 
-      <section id="compose" className="mt-5 scroll-mt-20">
+      <section id="compose" data-tab-panel className="scroll-mt-20">
         <Card className="rounded-3xl p-5 sm:p-7">
           <p className="eyebrow">Compose once, post everywhere</p>
           <div className="mt-4">
@@ -128,7 +128,7 @@ export function MediaView({ ideas, posts, now, timezone }: { ideas: ContentIdea[
         </Card>
       </section>
 
-      <section id="week" className="mt-5 scroll-mt-20">
+      <section id="week" data-tab-panel className="scroll-mt-20">
         <Card className="rounded-3xl p-5 sm:p-7">
           <p className="eyebrow">This week</p>
           <ol className="no-scrollbar mt-4 grid auto-cols-[minmax(8.5rem,1fr)] grid-flow-col gap-2 overflow-x-auto pb-1">
@@ -166,7 +166,7 @@ export function MediaView({ ideas, posts, now, timezone }: { ideas: ContentIdea[
         </Card>
       </section>
 
-      <section id="accounts" className="mt-5 scroll-mt-20">
+      <section id="accounts" data-tab-panel className="scroll-mt-20">
         <Card className="rounded-3xl p-5 sm:p-7">
           <p className="eyebrow">Accounts</p>
           <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">

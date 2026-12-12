@@ -227,19 +227,8 @@ textarea::placeholder {
 }
 @keyframes fx-ring { from { stroke-dasharray: 0.0001 1; } }
 
-/* My Agents page. The hero's background, the orbit's motion and small hover lifts.
+/* My Agents page. The orbit's motion and small hover lifts.
    Every animated class rests on its normal state, and all motion is off for reduced-motion users. */
-.ag-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(42rem 26rem at 78% 40%, rgba(185, 129, 74, 0.22), transparent 60%),
-    radial-gradient(30rem 20rem at 0% 100%, rgba(111, 115, 71, 0.18), transparent 60%),
-    radial-gradient(rgba(235, 227, 211, 0.07) 1px, transparent 1px);
-  background-size: auto, auto, 22px 22px;
-}
 .ag-orbit-name {
   font-family: var(--font-display), "Arial Narrow", sans-serif;
   font-size: 17px;
@@ -334,3 +323,10 @@ textarea::placeholder {
     transform: translateY(100%);
   }
 }
+
+/* Tabbed sections (SectionTabs): only the chosen section shows, and it fades up when picked. */
+[data-tab-panel]:not([data-active]) { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-tab-panel][data-active] { animation: fx-tab 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+@keyframes fx-tab { from { opacity: 0; transform: translateY(10px); } }

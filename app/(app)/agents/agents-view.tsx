@@ -109,7 +109,7 @@ export function AgentsView({ tasks, projects, slipping, jobs, sheetLink, disable
   return (
     <div className="mx-auto w-full max-w-6xl space-y-10">
       {/* Hero: the team at a glance. */}
-      <section className="ag-hero relative isolate overflow-hidden rounded-[1.75rem] bg-night text-[color:var(--oat-on-night)] shadow-[0_30px_60px_-30px_rgba(29,22,18,0.7)]">
+      <section className="relative isolate overflow-hidden rounded-[1.75rem] bg-night text-[color:var(--oat-on-night)] shadow-[0_30px_60px_-30px_rgba(29,22,18,0.7)]">
         <div className="grid items-center gap-6 p-6 sm:p-8 lg:grid-cols-[1.05fr_1fr] lg:gap-2 lg:p-10">
           <div className="relative z-10">
             <p className="fx-rise flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[color:var(--oat-on-night)]/60">

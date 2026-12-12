@@ -57,7 +57,7 @@ export function MoreSheet({
             type="button"
             aria-label="Close menu"
             onClick={() => setOpen(false)}
-            className="fx-fade absolute inset-0 bg-night/45 backdrop-blur-[2px]"
+            className="fx-fade absolute inset-0 bg-foreground/30 backdrop-blur-[2px]"
           />
           <div
             id="more-sheet"
@@ -68,8 +68,11 @@ export function MoreSheet({
           >
             <div aria-hidden="true" className="mx-auto mb-4 h-1 w-10 rounded-full bg-foreground/15" />
             {GROUPS.map((group) => (
-              <section key={group.label ?? "main"} className="mb-4">
-                {group.label && <p className="eyebrow px-1 pb-2">{group.label}</p>}
+              <section key={group.label} aria-label={group.label} className="mb-4">
+                <p className="px-1 pb-2">
+                  <span className="eyebrow">{group.label}</span>
+                  <span className="ml-2 text-xs text-muted">{group.hint}</span>
+                </p>
                 <div className="grid grid-cols-4 gap-2">
                   {group.items.map((item) => {
                     const current = isActive(pathname, item.href);
@@ -80,7 +83,7 @@ export function MoreSheet({
                         onClick={() => setOpen(false)}
                         aria-current={current ? "page" : undefined}
                         className={cn(
-                          "flex aspect-square flex-col items-center justify-center gap-1.5 rounded-2xl border text-[11px] transition active:scale-95",
+                          "press flex aspect-square flex-col items-center justify-center gap-1.5 rounded-2xl border text-[11px] transition-colors",
                           current ? "border-accent/40 bg-accent-soft text-foreground" : "border-border bg-background/60 text-foreground"
                         )}
                       >

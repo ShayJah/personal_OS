@@ -29,7 +29,7 @@ export default async function ReportsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="eyebrow">Review</p>
-          <h1 className="mt-1 font-serif text-3xl">Reports</h1>
+          <h1 className="mt-1 font-serif text-4xl sm:text-5xl">Reports</h1>
           <p className="mt-1 text-sm text-muted">
             Daily and weekly accountability summaries.
           </p>

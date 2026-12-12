@@ -316,7 +316,7 @@ export function SyncPill({ minutesAgo, device, sample }: { minutesAgo: number | 
   }
   return (
     <span className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs text-muted">
-      <span className={cn("size-1.5 rounded-full", live ? "fx-ping bg-success" : sample ? "bg-caramel" : "bg-muted-soft")} />
+      <span className={cn("size-1.5 rounded-full", live ? "bg-success" : sample ? "bg-caramel" : "bg-muted-soft")} />
       {device} · {text}
     </span>
   );

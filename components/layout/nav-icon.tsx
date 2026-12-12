@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 
 /** Line icons on a 24 grid, drawn in the current text colour. */
 const PATHS: Record<IconKey, React.ReactNode> = {
+  home: <path d="M3.5 11 12 4l8.5 7M6 9.5v10h12v-10M10 19.5v-5h4v5" />,
   today: (
     <>
       <circle cx="12" cy="12" r="4" />

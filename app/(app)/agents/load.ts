@@ -1,5 +1,8 @@
 import { requireSession } from "@/lib/auth/dal";
-import { recentAgentRuns } from "@/lib/home";
+import { recentAgentRuns, spendLast24h, DAILY_USD_CAP } from "@/lib/home";
+import { prisma } from "@/lib/db";
+import { getUserPreferences } from "@/lib/user/preferences";
+import { parseDigest, DIGEST_TYPE, type DigestItem } from "@/lib/agents/home-digest";
 import { listProjectsWithProgress } from "@/lib/projects";
 import { computeProjectHealth, type ProjectStatus } from "@/lib/project-health";
 import { linkProjects, type AgentTask, type ProjectRef } from "@/lib/my-agents/board";
@@ -13,6 +16,12 @@ export interface AgentsData {
   slipping: { id: string; name: string; status: ProjectStatus }[];
   runs: { id: string; agent: string; status: string }[];
   jobs: BackgroundJob[];
+  /** The day's automatic runs in the user's own time, earliest first. */
+  autopilot: { name: string; who: string; time: string; minutes: number }[];
+  pendingDrafts: number;
+  spend: number;
+  spendCap: number;
+  shipped: DigestItem[];
   sheetLink: string | null;
   /** Why rows can't be added, or null when the hand-off form works. */
   disabledReason: string | null;
@@ -20,12 +29,38 @@ export interface AgentsData {
   demo: { reason: string } | null;
 }
 
-/** Everything the agents pages show. Shared by the board and the behind-the-scenes page. */
+/** "12:30" UTC on today's date, shown in the user's zone. Falls back to UTC for a bad zone name. */
+function localClock(utcMinutes: number, timezone: string) {
+  const d = new Date();
+  d.setUTCHours(Math.floor(utcMinutes / 60), utcMinutes % 60, 0, 0);
+  const fmt = (timeZone: string) =>
+    new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", hourCycle: "h23", timeZone }).formatToParts(d);
+  let parts: Intl.DateTimeFormatPart[];
+  try {
+    parts = fmt(timezone);
+  } catch {
+    parts = fmt("UTC");
+  }
+  const h = Number(parts.find((p) => p.type === "hour")?.value ?? 0) % 24;
+  const m = Number(parts.find((p) => p.type === "minute")?.value ?? 0);
+  const time = `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+  return { time, minutes: h * 60 + m };
+}
+
+/** Everything the agents page shows. */
 export async function loadAgentsData(demoParam: string | undefined): Promise<AgentsData> {
   const session = await requireSession();
   const userId = session.user.id;
 
-  const [queue, projects, runs] = await Promise.all([loadQueue(userId), listProjectsWithProgress(userId), recentAgentRuns(userId, 8)]);
+  const [queue, projects, runs, prefs, spend, pendingDrafts, digest] = await Promise.all([
+    loadQueue(userId),
+    listProjectsWithProgress(userId),
+    recentAgentRuns(userId, 8),
+    getUserPreferences(userId),
+    spendLast24h(userId),
+    prisma.emailDraft.count({ where: { status: "pending", crmRecord: { business: { userId } } } }),
+    prisma.report.findFirst({ where: { userId, type: DIGEST_TYPE }, orderBy: { periodStart: "desc" } }),
+  ]);
 
   // Made-up rows when asked for (?demo=1) or when the sheet can't be read, so the page never looks broken.
   // The hand-off form stays tied to the real sheet, so demo rows are never written anywhere.
@@ -45,5 +80,25 @@ export async function loadAgentsData(demoParam: string | undefined): Promise<Age
 
   const disabledReason = !queue.ok ? queue.message : queue.canWrite ? null : "Sign out and back in with Google to let the app add rows.";
 
-  return { tasks, projects: projectRefs, slipping, runs, jobs: backgroundJobs(), sheetLink: agentsSheetUrl(), disabledReason, demo };
+  const jobs = backgroundJobs();
+  const autopilot = jobs
+    .filter((j): j is BackgroundJob & { utcMinutes: number } => j.utcMinutes != null)
+    .map((j) => ({ name: j.name, who: j.who, ...localClock(j.utcMinutes, prefs.timezone) }))
+    .sort((a, b) => a.minutes - b.minutes);
+
+  return {
+    tasks,
+    projects: projectRefs,
+    slipping,
+    runs,
+    jobs,
+    autopilot,
+    pendingDrafts,
+    spend,
+    spendCap: DAILY_USD_CAP,
+    shipped: digest ? parseDigest(digest.content) : [],
+    sheetLink: agentsSheetUrl(),
+    disabledReason,
+    demo,
+  };
 }

@@ -63,7 +63,7 @@ export default async function SettingsPage({
     <div className="max-w-lg space-y-6">
       <div>
         <p className="eyebrow">Account</p>
-        <h1 className="mt-1 font-serif text-3xl">Settings</h1>
+        <h1 className="mt-1 font-serif text-4xl sm:text-5xl">Settings</h1>
         <p className="mt-1 text-sm text-muted">
           Signed in as {session.user.email ?? session.user.name}
         </p>

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { fit, PLATFORMS } from "@/lib/media/platforms";
 import { AREA_OWNERS, areasFor } from "@/lib/my-agents/areas";
-import { NAV_GROUPS, TAB_ITEMS, isActive } from "@/components/layout/nav-items";
+import { readFileSync } from "node:fs";
+import { NAV_GROUPS, TAB_ITEMS, isActive, locate } from "@/components/layout/nav-items";
+import { cronUtcMinutes } from "@/lib/my-agents/background";
 
 describe("fit", () => {
   it("counts characters against each platform's limit", () => {
@@ -41,5 +43,28 @@ describe("navigation", () => {
     expect(isActive("/tasks/123", "/tasks")).toBe(true);
     expect(isActive("/tasks", "/tasks")).toBe(true);
     expect(isActive("/tasksx", "/tasks")).toBe(false);
+  });
+  it("places a page and its subpages on the map, and leaves settings off it", () => {
+    expect(locate("/today")?.item.label).toBe("Today");
+    expect(locate("/projects/abc")).toMatchObject({ group: { label: "Work" }, item: { href: "/projects" } });
+    expect(locate("/settings")).toBeNull();
+  });
+  it("gives every page a one-line job and every group a hint", () => {
+    for (const g of NAV_GROUPS) {
+      expect(g.hint.length).toBeGreaterThan(0);
+      for (const i of g.items) expect(i.blurb.length).toBeGreaterThan(0);
+    }
+  });
+  it("protects every page on the map behind sign-in", () => {
+    const proxy = readFileSync("proxy.ts", "utf8");
+    for (const g of NAV_GROUPS) for (const i of g.items) expect(proxy).toContain(`"${i.href}"`);
+  });
+});
+
+describe("autopilot times", () => {
+  it("reads plain daily cron schedules as minutes after midnight UTC", () => {
+    expect(cronUtcMinutes("30 12 * * *")).toBe(750);
+    expect(cronUtcMinutes("0 13 * * *")).toBe(780);
+    expect(cronUtcMinutes("*/5 * * * *")).toBeNull();
   });
 });

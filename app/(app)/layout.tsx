@@ -4,6 +4,9 @@ import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { QuickCaptureFab } from "@/components/layout/quick-capture-fab";
 import { CommandPalette } from "@/components/command-palette";
+import { PageTrail } from "@/components/layout/page-trail";
+import { RouteProgress } from "@/components/layout/route-progress";
+import { Suspense } from "react";
 
 export default async function AppLayout({
   children,
@@ -20,11 +23,15 @@ export default async function AppLayout({
 
   return (
     <div className="flex min-h-screen">
+      <Suspense fallback={null}>
+        <RouteProgress />
+      </Suspense>
       <SidebarNav userLabel={userLabel} signOutAction={signOutAction} />
       <main
         className="w-full flex-1 px-4 pt-8 md:px-10 md:py-12"
         style={{ paddingBottom: "calc(6rem + env(safe-area-inset-bottom))" }}
       >
+        <PageTrail />
         {children}
       </main>
       <BottomNav userLabel={userLabel} signOutAction={signOutAction} />

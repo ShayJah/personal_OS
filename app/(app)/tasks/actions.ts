@@ -32,6 +32,7 @@ function readTaskFields(formData: FormData) {
 
 function revalidateTaskPaths(projectId?: string | null) {
   revalidatePath("/tasks");
+  revalidatePath("/today");
   revalidatePath("/dashboard");
   revalidatePath("/projects");
   if (projectId) revalidatePath(`/projects/${projectId}`);

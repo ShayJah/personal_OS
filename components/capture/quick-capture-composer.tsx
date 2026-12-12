@@ -169,7 +169,7 @@ export function QuickCaptureComposer({
 
       {phase === "recording" && (
         <p className="flex items-center gap-2 text-xs text-danger">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-danger" />
+          <span className="h-2 w-2 rounded-full bg-danger" />
           Recording… {seconds}s
         </p>
       )}

@@ -107,3 +107,14 @@ export async function addTab(userId: string, spreadsheetId: string, name: string
     "Failed to add tab"
   );
 }
+
+/** Adds rows after the last filled row of a tab. Never touches existing rows. */
+export async function appendSheetRows(userId: string, spreadsheetId: string, tabName: string, rows: string[][]) {
+  const range = encodeURIComponent(`'${tabName.replace(/'/g, "''")}'!A1`);
+  await sheetsFetch(
+    userId,
+    `/${spreadsheetId}/values/${range}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+    { method: "POST", body: JSON.stringify({ values: rows }) },
+    "Failed to add rows to Google Sheet"
+  );
+}

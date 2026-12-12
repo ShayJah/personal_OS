@@ -165,3 +165,37 @@ export function parseRuns(r: DataPointsResponse): ParsedRun[] {
     meta: { durationMin: Math.round(v.min), ...(v.hrMin > 0 ? { avgHr: Math.round(v.hrWeighted / v.hrMin) } : {}) },
   }));
 }
+
+/* ---------- body (smart scale weigh-ins synced into Fitbit) ---------- */
+
+type SampleTime = { physicalTime?: string; civilTime?: GCivil };
+
+/** Several weigh-ins on one day: the last one wins, since it is the newest reading. */
+function latestPerDay(dataPoints: Record<string, unknown>[] | undefined, field: string, read: (v: Record<string, unknown>) => number | null): { date: string; value: number }[] {
+  const byDay = new Map<string, { at: string; value: number }>();
+  for (const dp of dataPoints ?? []) {
+    const v = dp[field] as (Record<string, unknown> & { sampleTime?: SampleTime }) | undefined;
+    const civil = v?.sampleTime?.civilTime;
+    const value = v ? read(v) : null;
+    if (!civil?.date || value == null) continue;
+    const date = gdate(civil.date);
+    const at = `${date}T${hhmm(civil)}`;
+    const prev = byDay.get(date);
+    if (!prev || at >= prev.at) byDay.set(date, { at, value });
+  }
+  return [...byDay.entries()].map(([date, { value }]) => ({ date, value }));
+}
+
+export function parseWeight(r: DataPointsResponse): { date: string; kg: number }[] {
+  return latestPerDay(r.dataPoints, "weight", (v) => {
+    const g = num(v.weightGrams);
+    return g != null && g > 0 ? Math.round(g / 100) / 10 : null;
+  }).map((p) => ({ date: p.date, kg: p.value }));
+}
+
+export function parseBodyFat(r: DataPointsResponse): { date: string; pct: number }[] {
+  return latestPerDay(r.dataPoints, "bodyFat", (v) => {
+    const pct = num(v.percentage);
+    return pct != null && pct > 0 && pct <= 100 ? Math.round(pct * 10) / 10 : null;
+  }).map((p) => ({ date: p.date, pct: p.value }));
+}

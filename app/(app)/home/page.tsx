@@ -3,8 +3,9 @@ import { requireSession } from "@/lib/auth/dal";
 import { prisma } from "@/lib/db";
 import { userToday } from "@/lib/user/preferences";
 import { getPrioritiesForDate } from "@/lib/priorities";
-import { spendLast24h, DAILY_USD_CAP } from "@/lib/home";
+import { recentAgentRuns, spendLast24h, DAILY_USD_CAP } from "@/lib/home";
 import { parseDigest, DIGEST_TYPE } from "@/lib/agents/home-digest";
+import { getBodyStats } from "@/lib/body";
 import { Card } from "@/components/ui/card";
 
 const DAY_MS = 86_400_000;
@@ -14,20 +15,15 @@ export default async function HomeBasePage() {
   const userId = session.user.id;
   const today = await userToday(userId);
   const tomorrow = new Date(today.getTime() + DAY_MS);
-  const since = new Date(Date.now() - DAY_MS);
 
-  const [priorities, dueCount, digest, runs, pendingDrafts, spend] = await Promise.all([
+  const [priorities, dueCount, digest, runs, pendingDrafts, spend, body] = await Promise.all([
     getPrioritiesForDate(userId, today),
     prisma.task.count({ where: { userId, completed: false, dueDate: { lt: tomorrow } } }),
     prisma.report.findFirst({ where: { userId, type: DIGEST_TYPE }, orderBy: { periodStart: "desc" } }),
-    prisma.agentRun.findMany({
-      where: { userId, startedAt: { gte: since } },
-      orderBy: { startedAt: "desc" },
-      take: 6,
-      select: { id: true, agent: true, status: true, startedAt: true },
-    }),
+    recentAgentRuns(userId),
     prisma.emailDraft.count({ where: { status: "pending", crmRecord: { business: { userId } } } }),
     spendLast24h(userId),
+    getBodyStats(userId),
   ]);
   const shipped = digest ? parseDigest(digest.content) : [];
 
@@ -86,11 +82,37 @@ export default async function HomeBasePage() {
               </li>
             ))}
           </ul>
-          {pendingDrafts > 0 && (
-            <Link href="/outreach" className="mt-3 inline-block text-sm underline">
-              Review drafts
+          <div className="mt-3 flex gap-4 text-sm">
+            {pendingDrafts > 0 && (
+              <Link href="/outreach" className="underline">
+                Review drafts
+              </Link>
+            )}
+            <Link href="/agents" className="underline">
+              Open My agents
             </Link>
+          </div>
+        </Card>
+
+        <Card>
+          <p className="eyebrow">Body</p>
+          {body.weightKg == null ? (
+            <p className="mt-3 text-sm text-muted">
+              No weigh-ins yet. Link your scale to Fitbit in the VeSync app and they sync here with your other Fitbit data.
+            </p>
+          ) : (
+            <>
+              <p className="mt-3 text-3xl font-semibold">{body.weightKg.toFixed(1)} kg</p>
+              <p className="text-sm text-muted">
+                {body.bodyFatPct != null && `${body.bodyFatPct.toFixed(1)}% body fat · `}
+                {body.weekChangeKg != null && `${body.weekChangeKg > 0 ? "+" : ""}${body.weekChangeKg.toFixed(1)} kg in a week · `}
+                weighed {body.lastDate}
+              </p>
+            </>
           )}
+          <Link href="/fitness" className="mt-3 inline-block text-sm underline">
+            Open Fitness
+          </Link>
         </Card>
       </div>
     </div>

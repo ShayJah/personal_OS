@@ -49,12 +49,14 @@ describe("syncGoogleHealth", () => {
       if (url.includes("daily-resting-heart-rate")) return { json: { dataPoints: [{ dailyRestingHeartRate: { date: { year: 2026, month: 11, day: 30 }, beatsPerMinute: "56" } }] } };
       if (url.includes("daily-heart-rate-variability")) return { json: { dataPoints: [{ dailyHeartRateVariability: { date: { year: 2026, month: 11, day: 30 }, averageHeartRateVariabilityMilliseconds: 60 } }] } };
       if (url.includes("/exercise/dataPoints")) return { json: { dataPoints: [{ exercise: { exerciseType: "RUNNING", activeDuration: "2760s", interval: { civilStartTime: civil(2026, 11, 30, 7) }, metricsSummary: { distanceMillimeters: 8_000_000, averageHeartRateBeatsPerMinute: "152" } } }] } };
+      if (url.includes("/weight/dataPoints")) return { json: { dataPoints: [{ weight: { weightGrams: 78400, sampleTime: { physicalTime: "x", civilTime: civil(2026, 11, 30, 7, 2) } } }] } };
+      if (url.includes("/body-fat/dataPoints")) return { json: { dataPoints: [{ bodyFat: { percentage: 17.2, sampleTime: { physicalTime: "x", civilTime: civil(2026, 11, 30, 7, 2) } } }] } };
       return { status: 404, json: {} };
     });
 
     const result = await syncGoogleHealth("u1");
     expect(result.skipped).toEqual([]);
-    expect(result.rows).toBe(6);
+    expect(result.rows).toBe(8);
 
     const kinds = upserts.map((u) => [u.create.kind, u.create.date && (u.create.date as Date).toISOString().slice(0, 10), u.create.value, u.create.source]);
     expect(kinds).toEqual(expect.arrayContaining([
@@ -64,7 +66,11 @@ describe("syncGoogleHealth", () => {
       ["resting_hr", "2026-11-30", 56, "fitbit"],
       ["hrv", "2026-11-30", 60, "fitbit"],
       ["run_km", "2026-11-30", 8, "fitbit"],
+      ["weight_kg", "2026-11-30", 78.4, "fitbit"],
+      ["body_fat_pct", "2026-11-30", 17.2, "fitbit"],
     ]));
+    expect(decodeURIComponent(calls.find((c) => c.url.includes("/weight/dataPoints"))!.url)).toContain('filter=weight.sample_time.civil_time >= "2026-11-17" AND weight.sample_time.civil_time < "2026-12-01"');
+    expect(decodeURIComponent(calls.find((c) => c.url.includes("/body-fat/dataPoints"))!.url)).toContain('filter=body_fat.sample_time.civil_time >= "2026-11-17"');
 
     const steps = calls.find((c) => c.url.includes("steps/dataPoints:dailyRollUp"))!;
     expect(steps.method).toBe("POST");
@@ -89,7 +95,7 @@ describe("syncGoogleHealth", () => {
     connection!.scope = "https://www.googleapis.com/auth/googlehealth.sleep.readonly";
     mockFetch(() => ({ json: { dataPoints: [] } }));
     const r = await syncGoogleHealth("u1");
-    expect(r.skipped.map((s) => s.type).sort()).toEqual(["active-minutes", "exercise", "heart-rate-variability", "resting-heart-rate", "steps"]);
+    expect(r.skipped.map((s) => s.type).sort()).toEqual(["active-minutes", "body-fat", "exercise", "heart-rate-variability", "resting-heart-rate", "steps", "weight"]);
     expect(calls.every((c) => c.url.includes("/sleep/"))).toBe(true);
   });
 
@@ -104,7 +110,7 @@ describe("syncGoogleHealth", () => {
   it("flags an account that is not linked to Google Health", async () => {
     mockFetch(() => ({ status: 400, json: { error: { status: "FAILED_PRECONDITION", message: "x", details: [{ reason: "ACCOUNT_NOT_LINKED" }] } } }));
     const r = await syncGoogleHealth("u1");
-    expect(r.skipped).toHaveLength(6);
+    expect(r.skipped).toHaveLength(8);
     expect(r.skipped.every((s) => s.code === "not_linked")).toBe(true);
     expect(connUpdates.at(-1)).toMatchObject({ lastError: "not_linked" });
   });

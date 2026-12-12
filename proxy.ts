@@ -14,6 +14,7 @@ const PROTECTED_PREFIXES = [
   "/coach",
   "/businesses",
   "/outreach",
+  "/media",
   "/goals",
   "/journal",
   "/fitness",

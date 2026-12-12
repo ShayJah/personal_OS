@@ -4,23 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { LogoMark } from "@/components/brand/logo-mark";
+import { NAV_GROUPS, isActive } from "./nav-items";
+import { NavIcon } from "./nav-icon";
 
-const NAV_ITEMS = [
-  { href: "/dashboard", label: "Today" },
-  { href: "/home", label: "Home base" },
-  { href: "/agents", label: "Agents" },
-  { href: "/tasks", label: "Tasks" },
-  { href: "/projects", label: "Projects" },
-  { href: "/businesses", label: "Businesses" },
-  { href: "/outreach", label: "Outreach" },
-  { href: "/calendar", label: "Calendar" },
-  { href: "/capture", label: "Capture" },
-  { href: "/fitness", label: "Fitness" },
-  { href: "/goals", label: "Goals" },
-  { href: "/reports", label: "Reports" },
-  { href: "/study", label: "Study" },
-  { href: "/share-links", label: "Share" },
-];
 
 export function SidebarNav({
   userLabel,
@@ -44,33 +30,43 @@ export function SidebarNav({
         </span>
       </Link>
 
-      <nav aria-label="Primary" className="mt-10 flex flex-1 flex-col gap-0.5">
-        {NAV_ITEMS.map((item) => {
-          const active = pathname.startsWith(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "rounded-lg px-3 py-2 text-sm transition",
-                active
-                  ? "bg-accent-soft font-medium text-foreground"
-                  : "text-muted hover:bg-foreground/5 hover:text-foreground"
-              )}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
+      <nav aria-label="Primary" className="mt-9 flex flex-1 flex-col gap-5 overflow-y-auto">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label ?? "main"} className="flex flex-col gap-0.5">
+            {group.label && <p className="eyebrow px-3 pb-1">{group.label}</p>}
+            {group.items.map((item) => {
+              const active = isActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition",
+                    active
+                      ? "bg-accent-soft font-medium text-foreground"
+                      : "text-muted hover:bg-foreground/5 hover:text-foreground"
+                  )}
+                >
+                  <NavIcon
+                    icon={item.icon}
+                    className={cn("size-[18px] transition", active ? "text-accent" : "text-muted-soft group-hover:text-foreground")}
+                  />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       <div className="mt-auto space-y-0.5 border-t border-border pt-4">
         <Link
           href="/settings"
-          className="block rounded-lg px-3 py-2 text-sm text-muted hover:bg-foreground/5 hover:text-foreground"
+          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted hover:bg-foreground/5 hover:text-foreground"
         >
-          {userLabel}
+          <NavIcon icon="settings" className="size-[18px] text-muted-soft" />
+          <span className="truncate">{userLabel}</span>
         </Link>
         <form action={signOutAction}>
           <button

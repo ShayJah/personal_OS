@@ -29,6 +29,12 @@
   --violet: #6b5460;
   --violet-soft: #e1d6d4;
   --night: #1d1612;
+  /* Lighter agent colours for dark panels (the agents hero). */
+  --accent-bright: #d6a06a;
+  --success-bright: #b3b67f;
+  --violet-bright: #bc9fae;
+  --info-bright: #9fb0b8;
+  --oat-on-night: #ebe3d3;
 }
 
 @theme inline {
@@ -220,3 +226,107 @@ textarea::placeholder {
   .fx-ring { animation: fx-ring 1.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--d, 0) * 1ms); }
 }
 @keyframes fx-ring { from { stroke-dasharray: 0.0001 1; } }
+
+/* My Agents page. The orbit's motion and small hover lifts.
+   Every animated class rests on its normal state, and all motion is off for reduced-motion users. */
+.ag-orbit-name {
+  font-family: var(--font-display), "Arial Narrow", sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ag-orbit-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.ag-shimmer {
+  background: linear-gradient(90deg, transparent, var(--success), transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ag-spin {
+    transform-box: view-box;
+    transform-origin: center;
+    animation: ag-spin var(--ag-spin, 60s) linear infinite;
+  }
+  .ag-spin-reverse { animation-direction: reverse; }
+  .ag-flow {
+    stroke-dasharray: 2 10;
+    animation: ag-flow 0.9s linear infinite;
+  }
+  .ag-halo {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ag-halo 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  .ag-breathe {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ag-breathe 4.5s ease-in-out infinite;
+  }
+  .ag-node {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fx-pop 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--d, 0) * 1ms);
+  }
+  .ag-shimmer {
+    background-size: 200% 100%;
+    animation: ag-shimmer 2.2s ease-in-out infinite;
+  }
+  .ag-lift {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  }
+  .ag-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px -18px rgba(59, 36, 24, 0.45);
+  }
+}
+@keyframes ag-spin { to { transform: rotate(360deg); } }
+@keyframes ag-flow { to { stroke-dashoffset: -12; } }
+@keyframes ag-halo { 0% { transform: scale(1); opacity: 0.45; } 80%, 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes ag-breathe { 0%, 100% { transform: scale(0.9); opacity: 0.75; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes ag-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ag-flow { stroke-dasharray: 2 6; }
+  .ag-halo { opacity: 0.25; }
+}
+
+/* ---- Navigation + Today ---- */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-fade {
+    animation: nav-fade 0.2s ease-out both;
+  }
+  .sheet-up {
+    animation: nav-sheet-up 0.32s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  }
+}
+
+@keyframes nav-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes nav-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Tabbed sections (SectionTabs): only the chosen section shows, and it fades up when picked. */
+[data-tab-panel]:not([data-active]) { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-tab-panel][data-active] { animation: fx-tab 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+@keyframes fx-tab { from { opacity: 0; transform: translateY(10px); } }

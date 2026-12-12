@@ -10,14 +10,14 @@ function Status({ load }: { load: AgentLoad }) {
   if (load.needsYou > 0)
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-warning">
-        <span className="fx-ping size-1.5 rounded-full bg-caramel" aria-hidden />
+        <span className="size-1.5 rounded-full bg-caramel" aria-hidden />
         Needs you
       </span>
     );
   if (load.running > 0)
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-success">
-        <span className="fx-ping size-1.5 rounded-full bg-success" aria-hidden />
+        <span className="size-1.5 rounded-full bg-success" aria-hidden />
         Working
       </span>
     );

@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth/auth";
 const PROTECTED_PREFIXES = [
   "/dashboard",
   "/home",
+  "/agents",
   "/tasks",
   "/projects",
   "/calendar",

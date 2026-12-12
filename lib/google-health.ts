@@ -12,11 +12,13 @@ import { METRIC_KINDS } from "@/lib/fitness-types";
 import {
   pad2,
   parseActiveMinutes,
+  parseBodyFat,
   parseDailySteps,
   parseHrv,
   parseRestingHr,
   parseRuns,
   parseSleep,
+  parseWeight,
   type DataPointsResponse,
   type RollupResponse,
 } from "@/lib/google-health-parse";
@@ -207,7 +209,9 @@ export async function syncGoogleHealth(userId: string, days?: number): Promise<S
 
   const rows: Row[] = [];
   const skipped: SyncResult["skipped"] = [];
+  let attempted = 0;
   const attempt = async (type: string, scope: string, fn: () => Promise<void>) => {
+    attempted++;
     if (!can(scope)) {
       skipped.push({ type, code: "reauth" });
       return;
@@ -248,12 +252,22 @@ export async function syncGoogleHealth(userId: string, days?: number): Promise<S
     for (const p of parseRuns(await listAll(token, "exercise", f, 25))) rows.push({ kind: METRIC_KINDS.runKm, date: p.date, value: p.km, unit: "km", meta: p.meta });
   });
 
+  // Smart scale weigh-ins (e.g. a VeSync scale linked to Fitbit in the VeSync app) arrive as weight and body-fat samples.
+  await attempt("weight", SCOPES.metrics, async () => {
+    const f = `weight.sample_time.civil_time >= "${fromS}" AND weight.sample_time.civil_time < "${toS}"`;
+    for (const p of parseWeight(await listAll(token, "weight", f))) rows.push({ kind: METRIC_KINDS.weightKg, date: p.date, value: p.kg, unit: "kg" });
+  });
+  await attempt("body-fat", SCOPES.metrics, async () => {
+    const f = `body_fat.sample_time.civil_time >= "${fromS}" AND body_fat.sample_time.civil_time < "${toS}"`;
+    for (const p of parseBodyFat(await listAll(token, "body-fat", f))) rows.push({ kind: METRIC_KINDS.bodyFatPct, date: p.date, value: p.pct, unit: "%" });
+  });
+
   if (rows.length) await writeRows(userId, rows);
 
   const fatal = skipped.find((s) => s.code === "not_linked" || s.code === "api_disabled" || s.code === "reauth");
   await prisma.googleHealthConnection.update({
     where: { userId },
-    data: { lastSyncAt: new Date(), lastError: skipped.length === 6 ? (fatal?.code ?? "failed") : null },
+    data: { lastSyncAt: new Date(), lastError: skipped.length === attempted ? (fatal?.code ?? "failed") : null },
   });
   return { rows: rows.length, skipped };
 }

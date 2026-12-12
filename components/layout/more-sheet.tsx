@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 const MORE_ITEMS = [
+  { href: "/agents", label: "Agents" },
   { href: "/projects", label: "Projects" },
   { href: "/businesses", label: "Businesses" },
   { href: "/outreach", label: "Outreach" },

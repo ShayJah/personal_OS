@@ -66,3 +66,28 @@ describe("parseRuns", () => {
     expect(out[0].meta.durationMin).toBe(42);
   });
 });
+
+describe("smart scale (weight and body fat)", () => {
+  const sample = (y: number, mo: number, d: number, h: number, mi: number) => ({ physicalTime: "x", civilTime: civil(y, mo, d, h, mi) });
+  it("keeps the newest weigh-in of each day, in kg with one decimal", async () => {
+    const { parseWeight } = await import("@/lib/google-health-parse");
+    const out = parseWeight({
+      dataPoints: [
+        { weight: { weightGrams: 78450, sampleTime: sample(2026, 12, 11, 7, 5) } },
+        { weight: { weightGrams: 78100, sampleTime: sample(2026, 12, 11, 21, 0) } },
+        { weight: { weightGrams: 0, sampleTime: sample(2026, 12, 10, 7, 0) } },
+      ],
+    });
+    expect(out).toEqual([{ date: "2026-12-11", kg: 78.1 }]);
+  });
+  it("reads body fat percentages and ignores impossible values", async () => {
+    const { parseBodyFat } = await import("@/lib/google-health-parse");
+    const out = parseBodyFat({
+      dataPoints: [
+        { bodyFat: { percentage: 17.26, sampleTime: sample(2026, 12, 11, 7, 5) } },
+        { bodyFat: { percentage: 140, sampleTime: sample(2026, 12, 10, 7, 5) } },
+      ],
+    });
+    expect(out).toEqual([{ date: "2026-12-11", pct: 17.3 }]);
+  });
+});

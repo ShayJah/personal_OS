@@ -77,6 +77,9 @@ export const METRIC_KINDS = {
   activeMin: "active_min",
   calories: "calories",
   runKm: "run_km",
+  /** From a smart scale (e.g. VeSync) that syncs into Fitbit. */
+  weightKg: "weight_kg",
+  bodyFatPct: "body_fat_pct",
 } as const;
 
 export function formatSleep(min: number | null): string {

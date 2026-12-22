@@ -35,7 +35,7 @@ function load(): StudioState | null {
   }
 }
 
-export function StudioProvider({ initialNow, children }: { initialNow: string; children: ReactNode }) {
+export function StudioProvider({ initialNow, children }: { initialNow: string; children?: ReactNode }) {
   const [state, dispatch] = useReducer(reduce, initialNow, (iso) => seedDemo(new Date(iso)));
   const [now, setNow] = useState(() => new Date(initialNow));
   const hydrated = useRef(false);

@@ -16,6 +16,7 @@ const PROTECTED_PREFIXES = [
   "/businesses",
   "/outreach",
   "/media",
+  "/studio",
   "/goals",
   "/journal",
   "/fitness",

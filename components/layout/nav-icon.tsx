@@ -23,6 +23,7 @@ const PATHS: Record<IconKey, React.ReactNode> = {
   businesses: <path d="M4 20.5V8l8-4.5L20 8v12.5M9 20.5v-6h6v6M3 20.5h18" />,
   outreach: <path d="M3.5 6.5h17v11h-17ZM3.5 6.5l8.5 7 8.5-7" />,
   media: <path d="M3.5 5.5h17v13h-17ZM10 9.5v5l4.5-2.5Z" />,
+  studio: <path d="M3.5 4.5h17v15h-17ZM9.17 4.5v15M14.83 4.5v15M5.5 8h1.7M11 8h2M11 11h2M16.8 8h1.7" />,
   calendar: <path d="M4 6.5h16v13.5H4ZM4 10.5h16M8.5 3.5v4M15.5 3.5v4" />,
   fitness: <path d="M3 12h3.5l2-5 3.5 10 2.5-6.5 1.5 1.5H21" />,
   goals: (

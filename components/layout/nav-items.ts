@@ -4,7 +4,7 @@
  * Each page has one job, written as its blurb, so you always know where to go for what.
  */
 export type NavIcon =
-  | "home" | "today" | "agents" | "tasks" | "projects" | "businesses" | "outreach" | "media"
+  | "home" | "today" | "agents" | "tasks" | "projects" | "businesses" | "outreach" | "media" | "studio"
   | "calendar" | "fitness" | "goals" | "study" | "capture" | "reports" | "share" | "settings";
 
 export interface NavItem {
@@ -40,6 +40,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/businesses", label: "Businesses", icon: "businesses", blurb: "Clients, contacts and the CRM" },
       { href: "/outreach", label: "Outreach", icon: "outreach", blurb: "Drafts to approve and follow-ups due" },
       { href: "/media", label: "Media", icon: "media", blurb: "Content ideas, captions and the week plan" },
+      { href: "/studio", label: "Studio", icon: "studio", blurb: "Client videos from script to posted, and their portals" },
     ],
   },
   {

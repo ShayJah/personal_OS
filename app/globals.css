@@ -268,3 +268,15 @@ textarea::placeholder {
 @keyframes route-done { 0% { opacity: 1; transform: scaleX(0.7); } 45% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .route-bar { display: none; } }
 
+
+/* Studio and client portal: sheets rise, toasts drop in, the board's cards settle. */
+@keyframes studio-fade { from { opacity: 0; } }
+@keyframes studio-rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes studio-drop { from { opacity: 0; transform: translateY(-12px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .studio-fade { animation: studio-fade 0.2s ease-out both; }
+  .studio-rise { animation: studio-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .studio-drop { animation: studio-drop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+.studio-board { scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.studio-board > * { scroll-snap-align: start; }

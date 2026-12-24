@@ -42,7 +42,7 @@ export default function manifest(): MetadataRoute.Manifest {
       },
     ],
     shortcuts: [
-      { name: "Home base", url: "/home" },
+      { name: "My agents", url: "/agents" },
       { name: "Quick capture", url: "/capture" },
       { name: "Tasks", url: "/tasks" },
     ],

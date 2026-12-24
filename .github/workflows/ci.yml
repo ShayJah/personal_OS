@@ -1,0 +1,59 @@
+name: CI
+
+# Runs on every pull request into main and on every push to main.
+# Vercel handles deployment: a preview per branch, production on merge to main.
+# This workflow is the quality gate that runs before that merge.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Placeholder so `prisma validate` and the build can read the schema. CI never connects to a database.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate Prisma schema
+        run: npx prisma validate
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      # The repo has older lint errors, so only files changed in this PR are linted.
+      # New and edited code must be clean; old files are not forced to be fixed first.
+      - name: Lint changed files
+        if: github.event_name == 'pull_request'
+        run: |
+          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" | grep -E '\.(ts|tsx)$' || true)
+          if [ -z "$FILES" ]; then echo "No TypeScript files changed."; exit 0; fi
+          echo "$FILES" | xargs npx eslint --max-warnings=0
+
+      - name: Unit tests
+        run: npx vitest run
+
+      - name: Production build
+        run: npx next build

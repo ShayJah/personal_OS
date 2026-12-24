@@ -17,6 +17,7 @@ export async function saveTodayPriorities(formData: FormData) {
   }).items;
 
   await setPrioritiesForDate(session.user.id, await userToday(session.user.id), items);
+  revalidatePath("/today");
   revalidatePath("/dashboard");
 }
 
@@ -27,6 +28,7 @@ export async function quickAddTask(formData: FormData) {
     .parse({ title: formData.get("title") });
 
   await prisma.task.create({ data: { title, userId: session.user.id } });
+  revalidatePath("/today");
   revalidatePath("/dashboard");
 }
 
@@ -47,6 +49,7 @@ export async function acceptDailyBrief(notificationId: string) {
     where: { id: notificationId },
     data: { readAt: new Date() },
   });
+  revalidatePath("/today");
   revalidatePath("/dashboard");
 }
 
@@ -56,11 +59,13 @@ export async function dismissNotification(notificationId: string) {
     where: { id: notificationId, userId: session.user.id },
     data: { readAt: new Date() },
   });
+  revalidatePath("/today");
   revalidatePath("/dashboard");
 }
 
 export async function toggleHabit(habitId: string, completed: boolean) {
   const session = await requireSession();
   await setHabitLogToday(session.user.id, habitId, completed);
+  revalidatePath("/today");
   revalidatePath("/dashboard");
 }

@@ -50,7 +50,7 @@ export default async function GoalsPage({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="eyebrow">Aim</p>
-          <h1 className="mt-1 font-serif text-3xl">Goals</h1>
+          <h1 className="mt-1 font-serif text-4xl sm:text-5xl">Goals</h1>
           <p className="mt-1 text-sm text-muted">What you&apos;re working toward.</p>
         </div>
         <NewGoalForm areas={areas} prefill={newParam === "outreach" ? OUTREACH_PREFILL : undefined} />

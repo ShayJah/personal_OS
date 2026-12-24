@@ -6,18 +6,10 @@ import { Command } from "cmdk";
 import { createTaskAction } from "@/app/(app)/tasks/actions";
 import { setThemeAction } from "@/app/(app)/(narrow)/settings/actions";
 import type { SearchResult } from "@/lib/search";
+import { ALL_ITEMS } from "@/components/layout/nav-items";
 
-const NAV_COMMANDS = [
-  { label: "Go to Dashboard", href: "/dashboard" },
-  { label: "Go to Tasks", href: "/tasks" },
-  { label: "Go to Projects", href: "/projects" },
-  { label: "Go to Calendar", href: "/calendar" },
-  { label: "Go to Habits", href: "/habits" },
-  { label: "Go to Capture", href: "/capture" },
-  { label: "Go to Coach", href: "/coach" },
-  { label: "Go to Reports", href: "/reports" },
-  { label: "Go to Settings", href: "/settings" },
-];
+// Every page on the map, plus settings, so the palette and the nav never disagree.
+const NAV_COMMANDS = [...ALL_ITEMS.map((i) => ({ label: `Go to ${i.label}`, href: i.href })), { label: "Go to Settings", href: "/settings" }];
 
 type Mode = "search" | "create" | "command";
 

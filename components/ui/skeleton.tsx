@@ -6,7 +6,7 @@ export function Skeleton({ className, ...props }: HTMLAttributes<HTMLDivElement>
     <div
       role="status"
       aria-label="Loading"
-      className={cn("animate-pulse rounded-md bg-foreground/8", className)}
+      className={cn("skeleton rounded-md bg-foreground/[0.07]", className)}
       {...props}
     />
   );

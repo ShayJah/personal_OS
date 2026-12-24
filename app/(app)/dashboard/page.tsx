@@ -1,68 +1,60 @@
 import { requireSession } from "@/lib/auth/dal";
-import { userToday } from "@/lib/user/preferences";
-import { getPrioritiesForDate } from "@/lib/priorities";
-import { listHabitsWithHistory } from "@/lib/habits";
-import { listEventsForRange } from "@/lib/calendar";
-import { listDueFollowUps } from "@/lib/today";
+import { getUserPreferences, userToday } from "@/lib/user/preferences";
 import { prisma } from "@/lib/db";
-import { toDateOnly } from "@/lib/date";
-import { TodayView } from "./today-view";
+import { getFitnessData } from "@/lib/fitness";
+import { computeInsights } from "@/lib/fitness-insights";
+import { getBodyStats } from "@/lib/body";
+import { loadQueue } from "@/lib/my-agents/sheet";
+import { HomeView } from "./home-view";
+
+export const metadata = { title: "Home" };
 
 const DAY_MS = 86_400_000;
 
-export default async function DashboardPage() {
+/**
+ * Home: one screen that says where things stand and leads to every page.
+ * The detail lives on each page; this only points the way.
+ */
+export default async function HomePage() {
   const session = await requireSession();
   const userId = session.user.id;
   const today = await userToday(userId);
   const tomorrow = new Date(today.getTime() + DAY_MS);
+  const now = new Date();
 
-  const [priorities, tasks, dueTodayCount, overdueCount, openTaskCount, habits, notifications, events, followUps] =
-    await Promise.all([
-      getPrioritiesForDate(userId, today),
-      prisma.task.findMany({
-        where: { userId, completed: false, dueDate: { lt: tomorrow } },
-        orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }],
-        take: 8,
-        select: { id: true, title: true, dueDate: true },
-      }),
-      prisma.task.count({
-        where: { userId, completed: false, dueDate: { gte: today, lt: tomorrow } },
-      }),
-      prisma.task.count({ where: { userId, completed: false, dueDate: { lt: today } } }),
-      prisma.task.count({ where: { userId, completed: false } }),
-      listHabitsWithHistory(userId),
-      prisma.notification.findMany({
-        where: { userId, readAt: null },
-        orderBy: { createdAt: "desc" },
-        take: 3,
-      }),
-      listEventsForRange(userId, today, tomorrow),
-      listDueFollowUps(userId, tomorrow),
-    ]);
+  const [prefs, dueToday, overdue, upcoming, fitness, body, queue, pendingDrafts] = await Promise.all([
+    getUserPreferences(userId),
+    prisma.task.count({ where: { userId, completed: false, dueDate: { gte: today, lt: tomorrow } } }),
+    prisma.task.count({ where: { userId, completed: false, dueDate: { lt: today } } }),
+    prisma.calendarEvent.findMany({
+      where: { userId, startAt: { gte: now, lt: tomorrow } },
+      orderBy: { startAt: "asc" },
+      select: { title: true, startAt: true },
+    }),
+    getFitnessData(userId),
+    getBodyStats(userId),
+    loadQueue(userId),
+    prisma.emailDraft.count({ where: { status: "pending", crmRecord: { business: { userId } } } }),
+  ]);
+
+  const insights = computeInsights(fitness);
 
   return (
-    <TodayView
+    <HomeView
       firstName={session.user.name?.split(" ")[0]}
-      now={new Date()}
-      priorities={priorities.map((p) => p.content)}
-      tasks={tasks.map((t) => ({
-        id: t.id,
-        title: t.title,
-        daysOverdue: t.dueDate
-          ? Math.max(0, Math.floor((today.getTime() - toDateOnly(t.dueDate).getTime()) / DAY_MS))
-          : 0,
-      }))}
-      dueTodayCount={dueTodayCount}
-      overdueCount={overdueCount}
-      openTaskCount={openTaskCount}
-      habits={habits.map((h) => ({ id: h.id, name: h.name, done: h.completedToday, streak: h.streak }))}
-      notifications={notifications.map((n) => ({
-        id: n.id,
-        title: n.title,
-        payload: n.payload as { priorities?: { title: string; why: string }[] } | null,
-      }))}
-      events={events}
-      followUps={followUps}
+      now={now}
+      timezone={prefs.timezone}
+      dueToday={dueToday}
+      overdue={overdue}
+      nextEvent={upcoming[0] ?? null}
+      eventsLeft={upcoming.length}
+      recovery={insights.recovery.state}
+      body={body}
+      agents={{
+        needsYou: queue.ok ? queue.tasks.filter((t) => t.lane === "needs_you").length : null,
+        working: queue.ok ? queue.tasks.filter((t) => t.lane === "running").length : null,
+        pendingDrafts,
+      }}
     />
   );
 }
